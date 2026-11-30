@@ -222,3 +222,22 @@ PDF page counts: ACI report 2 pages (plain, adm, cmp), BS report 1 page (plain, 
 - Pulled numbers are the displayed report values (SG 2 decimals, absorption 0.1, unit weight nearest 10).
 - New button: pull all available values. Coarse moisture is pulled only when exactly one source exists.
 - No calculation changed. No-admixture ACI stays 459/202.
+
+## final14
+- QR in reports is now an inline SVG (BS 22mm, BS compact 18mm, ACI/test 15mm) with a red "not published" line when the lab is not signed in. Fixes the empty QR box in Edge print preview.
+- Cover on index.html shows the whole image on desktop (max-height 100vh, contain). Mobile unchanged.
+- Control panel window (gear): client and project section, stamp, lab letterhead and logo (opt-in), lab login (email / Google with redirect fallback), QR, Firebase.
+- Letterhead prints on BS normal, BS compact, test reports and ACI report when the toggle is on; pages scale to stay within A4.
+- dashboard.html is now the control panel page (stats, projects, open tests, JSON backup/import for all data or one tab).
+- Floating client button removed.
+
+## final14 (final additions)
+- Collection name is now `concrete_reports` (publish in assets/ccver.js, read in verify.html). The soil `reports` collection is untouched.
+- Firestore rules: paste-ready text in firestore_rules_final14.txt (reports unchanged, concrete_reports same shape).
+- Signature images are hidden on reports by default. Switch in the control panel (cc-sigshow). Names and role labels still print.
+- Lab stamp (control panel switch, default hidden) prints inside the signature strip of test reports and ACI reports, and next to the QR on BS reports. It does not add height.
+- Per-test export/import: two header buttons (download / upload arrows) on each test page, next to the gear. The same JSON format as the control panel page backup.
+
+## final15
+- Technician follow-up sheet (tech.html) report now comes in English (default, fully LTR like the other reports) or Arabic (RTL). A language selector sits at the top of the report preview window (choice is remembered). Other reports unchanged.
+- Changed files vs final14: assets/tech.js, assets/report-ui.js, FIXES.md.

@@ -25,13 +25,15 @@ function hook(){
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#b-print'))logReport()},true)}
 /* ---- picker (floating, hidden in print) ---- */
 var box;
-function bar(){if(!box){box=document.createElement('div');box.className='no-print cc-noprint';box.setAttribute('data-nopdf','1');box.style.cssText='position:fixed;bottom:44px;left:12px;z-index:60;font:700 12px Cairo,system-ui,sans-serif;direction:rtl';document.body.appendChild(box);box.addEventListener('change',onCh);box.addEventListener('click',function(e){if(e.target.id==='cl-t'){box.__o=!box.__o;bar()}})}
- var a=rd(),s=act(),f=find(),h='';var btn='border:1px solid #3b82f6;background:#0f172a;color:#93c5fd;border-radius:10px;padding:6px 10px;cursor:pointer;font:inherit';
- h+='<button id="cl-t" type="button" style="'+btn+'">العميل: '+(f?esc(f.cl.name)+(f.pr?' / '+esc(f.pr.name):''):'—')+(f&&required(f)?' ✓':'')+'</button>';
- if(box.__o){h+='<div style="background:#0f172a;border:1px solid #334155;border-radius:10px;padding:8px;margin-top:6px;min-width:230px;color:#e2e8f0"><select id="cl-c" style="width:100%;margin-bottom:4px;background:#1e293b;color:#fff;border-radius:6px;padding:4px"><option value="">— بدون عميل —</option>'+a.map(function(c){return '<option value="'+c.id+'"'+(s&&s.c===c.id?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select>';
-  if(f){h+='<select id="cl-p" style="width:100%;margin-bottom:4px;background:#1e293b;color:#fff;border-radius:6px;padding:4px"><option value="">— المشروع —</option>'+(f.cl.projects||[]).map(function(p){return '<option value="'+p.id+'"'+(s&&s.p===p.id?' selected':'')+'>'+esc(p.name)+'</option>'}).join('')+'</select>'}
-  h+='<div style="font-size:11px;opacity:.75;margin-bottom:4px">'+(f&&f.pr?(required(f)?'هذا الاختبار ضمن اختبارات المشروع: تتملى بيانات المشروع والمقاول والاستشاري (التليفون لا).':'هذا الاختبار ليس ضمن اختبارات المشروع: لا تتملى بيانات العميل.'):'اختار العميل والمشروع.')+'</div><a href="clients.html" style="color:#93c5fd">إدارة العملاء والمتابعة ←</a></div>'}
+/* the client picker lives inside the control panel (gear). mount() puts it in a host element; no floating button */
+function bar(){if(!box)return;
+ var a=rd(),s=act(),f=find(),h='';
+ h+='<b>العميل والمشروع</b><div style="margin:6px 0;padding:6px 10px;background:#eef1f6;border-radius:8px;color:#111">العميل الحالي: '+(f?esc(f.cl.name)+(f.pr?' / '+esc(f.pr.name):'')+(required(f)?' ✓':''):'—')+'</div>';
+ h+='<select id="cl-c" style="width:100%;margin-bottom:6px;padding:6px;border:1px solid #cbd5e1;border-radius:8px"><option value="">— بدون عميل —</option>'+a.map(function(c){return '<option value="'+c.id+'"'+(s&&s.c===c.id?' selected':'')+'>'+esc(c.name)+'</option>'}).join('')+'</select>';
+ if(f){h+='<select id="cl-p" style="width:100%;margin-bottom:6px;padding:6px;border:1px solid #cbd5e1;border-radius:8px"><option value="">— المشروع —</option>'+(f.cl.projects||[]).map(function(p){return '<option value="'+p.id+'"'+(s&&s.p===p.id?' selected':'')+'>'+esc(p.name)+'</option>'}).join('')+'</select>'}
+ h+='<div style="font-size:12px;color:#444;margin-bottom:4px">'+(f&&f.pr?(required(f)?'هذا الاختبار ضمن اختبارات المشروع: تتملى بيانات المشروع والمقاول والاستشاري (التليفون لا).':'هذا الاختبار ليس ضمن اختبارات المشروع: لا تتملى بيانات العميل.'):'اختار العميل والمشروع.')+'</div><a href="clients.html" style="color:#1d4ed8;font-weight:700">إدارة العملاء والمتابعة ←</a>';
  box.innerHTML=h}
+window.CCClients={mount:function(host){box=host;if(!host.__b){host.__b=1;host.addEventListener('change',onCh)}bar()}};
 function onCh(e){var s=act()||{};if(e.target.id==='cl-c'){setAct(e.target.value,'');var f=find();if(f&&f.cl.projects&&f.cl.projects.length===1)setAct(f.cl.id,f.cl.projects[0].id)}else if(e.target.id==='cl-p'){setAct(s.c,e.target.value)}else return;apply();bar()}
 /* ---- clients page ---- */
 function page(){var R=document.getElementById('cl-root');if(!R)return false;var sel=null;

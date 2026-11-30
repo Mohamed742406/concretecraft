@@ -12,7 +12,7 @@ var tok=(location.pathname.match(/\/v\/([A-Za-z0-9]+)/)||[])[1]||new URLSearchPa
 function set(c,t,i){var b=document.getElementById('bar');b.className='bar '+c;b.textContent=t;document.getElementById('info').textContent=i||''}
 function cmp(){var v=document.getElementById('fp').value.replace(/[^0-9a-f]/gi,'').toLowerCase();document.getElementById('cres').textContent=!v?'':(FP.indexOf(v)===0&&v.length>=8)?'Matches the lab record':'Does NOT match the lab record'}
 if(!tok){set('bad','No report link')}else{
-fetch(FSB+'/v1/projects/'+CFG.projectId+'/databases/(default)/documents/reports/'+tok+'?key='+CFG.apiKey).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
+fetch(FSB+'/v1/projects/'+CFG.projectId+'/databases/(default)/documents/concrete_reports/'+tok+'?key='+CFG.apiKey).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){
  var f=d.fields,html=f.html.stringValue;FP=f.fp.stringValue;var same=sha256(html)===f.hfp.stringValue;
  var st=f.status?f.status.stringValue:'active';
  if(st!=='active')set('warn','This report was '+st+(f.supersededBy?(' - replaced by '+f.supersededBy.stringValue):''),f.id.stringValue+' | Issued '+f.at.stringValue);
