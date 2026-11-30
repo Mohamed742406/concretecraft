@@ -30,7 +30,7 @@
 
   /* nav */
   function go(u){location.href=u;}
-  var nav={'اختبارات المواد':'index.html','تصميم الخلطة':'mix.html','لوحة التحكم':'dashboard.html'};
+  var nav={'اختبارات المواد':'index.html','تصميم الخلطة':'mix.html','لوحة التحكم':'index.html'};
   $$('header nav button').forEach(function(b){Object.keys(nav).forEach(function(k){if(b.textContent.indexOf(k)>=0)b.addEventListener('click',function(){go(nav[k]);});});});
   var logo=byText('AI · ACI','header button');if(logo)logo.addEventListener('click',function(){go('index.html');});
 

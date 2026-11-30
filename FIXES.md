@@ -241,3 +241,9 @@ PDF page counts: ACI report 2 pages (plain, adm, cmp), BS report 1 page (plain, 
 ## final15
 - Technician follow-up sheet (tech.html) report now comes in English (default, fully LTR like the other reports) or Arabic (RTL). A language selector sits at the top of the report preview window (choice is remembered). Other reports unchanged.
 - Changed files vs final14: assets/tech.js, assets/report-ui.js, FIXES.md.
+
+## final16
+- Home (index.html) is now: full cover image, control panel, one tests card (all tests grouped). The dropdown, the feature chips, the Arabic subtitle sentence and the compliance chip are gone.
+- dashboard.html redirects to index.html. Every "control panel" button points to index.html.
+- The "Select Test" card is removed from the test pages and tests.html. The side list stays. (Its "export all reports" button had no action.)
+- Every mention of the lab standard number was removed from pages, report footers, print headers, the status bar and the bundled scripts. Other text is unchanged.

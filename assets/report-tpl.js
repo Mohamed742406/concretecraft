@@ -80,7 +80,7 @@ var R={css:css,esc:esc,
  /* page(): d={title,titleEn,std,docNo,rev,date,lab,project:[[l,v]...],body:'html',page:'1/2',foot:'text'} */
  page:function(d){return '<div class="page"><div class="accent"></div><div class="hd"><div><div class="hd-t">'+d.title+'</div><div class="hd-s">'+(d.sub||'')+'</div><div class="hd-std">'+(d.std||'')+'</div></div>'+(d.hideNo?'':'<div class="hd-no"><small>'+(d.noLabel||'Report No.')+'</small><b>'+esc(d.docNo)+'</b><small>'+(d.revLabel||'Rev.')+' '+esc(d.rev||'01')+' · '+esc(d.date||'')+'</small></div>')+'</div>'
   +'<div class="body" style="'+(d.bstyle||'')+'">'+d.body+'</div>'
-  +'<div class="ft"><span><span class="iso">ISO/IEC 17025:2017</span>'+esc(d.lab||'')+'</span><span>'+esc(d.foot||'Results relate only to the items tested')+'</span><span class="dir">'+esc(d.pageNo||'')+'</span></div></div>'},
+  +'<div class="ft"><span>'+esc(d.lab||'')+'</span><span>'+esc(d.foot||'Results relate only to the items tested')+'</span><span class="dir">'+esc(d.pageNo||'')+'</span></div></div>'},
  sig:function(roles,vals,dl){dl=dl||'Date:';roles=roles||['Tested by','Reviewed by','Approved by'];vals=vals||[];return '<div class="sig">'+roles.map(function(r,i){var v=vals[i]||{};return '<div><b>'+r+'</b><div class="sg">'+(v.img?'<img src="'+v.img+'">':'')+'</div><div class="sn">'+esc(v.name||'')+'</div><small>'+dl+' '+esc(v.date||'____ / ____ / ______')+'</small></div>'}).join('')+'<div class="qr"><span>QR</span></div></div>'},
  doc:function(style,pages,fontBase){return '<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Report</title><style>'+css(style,fontBase||'assets/fonts')+'</style></head><body>'+pages.join('')+'</body></html>'}
 };

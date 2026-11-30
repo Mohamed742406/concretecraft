@@ -40,12 +40,12 @@ function build(){
  /* rail (A, C) */
  var rail=document.createElement('nav');rail.className='cc-rail';
  var sect=PAGE==='mix'?'mix':PAGE==='dashboard'?'dash':'tests';
- rail.innerHTML='<a class="logo" href="index.html" style="'+(L==='C'?'':'display:none')+'">'+IC.flask+'</a><a class="'+(sect==='tests'?'on':'')+'" href="index.html" title="اختبارات المواد">'+IC.shield+'</a><a class="'+(sect==='mix'?'on':'')+'" href="mix.html" title="تصميم الخلطة">'+IC.mix+'</a><a class="'+(sect==='dash'?'on':'')+'" href="dashboard.html" title="لوحة التحكم">'+IC.dash+'</a><a class="'+(PAGE==='stats'?'on':'')+'" href="stats.html" title="الإحصاء وقبول المقاومة">'+IC.file+'</a>';
+ rail.innerHTML='<a class="logo" href="index.html" style="'+(L==='C'?'':'display:none')+'">'+IC.flask+'</a><a class="'+(sect==='tests'?'on':'')+'" href="index.html" title="اختبارات المواد">'+IC.shield+'</a><a class="'+(sect==='mix'?'on':'')+'" href="mix.html" title="تصميم الخلطة">'+IC.mix+'</a><a class="'+(sect==='dash'?'on':'')+'" href="index.html" title="لوحة التحكم">'+IC.dash+'</a><a class="'+(PAGE==='stats'?'on':'')+'" href="stats.html" title="الإحصاء وقبول المقاومة">'+IC.file+'</a>';
  document.body.appendChild(rail);
  /* status bar (A) and bottom nav (A, C) and fab (B) */
- var st=document.createElement('div');st.className='cc-status';st.innerHTML='<span>● محفوظ تلقائياً</span><span>ISO/IEC 17025:2017</span><span>الحسابات: دقة كاملة · العرض: تقريب المواصفة</span>';document.body.appendChild(st);
+ var st=document.createElement('div');st.className='cc-status';st.innerHTML='<span>● محفوظ تلقائياً</span><span>الحسابات: دقة كاملة · العرض: تقريب المواصفة</span>';document.body.appendChild(st);
  var bn=document.createElement('nav');bn.className='cc-bn';
- bn.innerHTML='<a class="'+(sect==='tests'?'on':'')+'" href="#" data-open="1">'+IC.shield+'<span>الاختبارات</span></a><a class="'+(sect==='mix'?'on':'')+'" href="mix.html">'+IC.mix+'<span>الخلطة</span></a><button data-rep="1">'+IC.file+'<span>التقرير</span></button><a class="'+(sect==='dash'?'on':'')+'" href="dashboard.html">'+IC.dash+'<span>اللوحة</span></a>';
+ bn.innerHTML='<a class="'+(sect==='tests'?'on':'')+'" href="#" data-open="1">'+IC.shield+'<span>الاختبارات</span></a><a class="'+(sect==='mix'?'on':'')+'" href="mix.html">'+IC.mix+'<span>الخلطة</span></a><button data-rep="1">'+IC.file+'<span>التقرير</span></button><a class="'+(sect==='dash'?'on':'')+'" href="index.html">'+IC.dash+'<span>اللوحة</span></a>';
  document.body.appendChild(bn);
  bn.querySelector('[data-open]').addEventListener('click',function(e){e.preventDefault();R.classList.add('cc-open')});
  bn.querySelector('[data-rep]').addEventListener('click',function(){if(window.CC_reportAuto)window.CC_reportAuto();});
@@ -75,10 +75,10 @@ function build(){
  rib.appendChild(rgrp('ملف',[rbn('file','ملف',function(){var b=hdBtn('ملف');if(b)b.click()}),rbn('cost','التكلفة',function(){var b=hdBtn('التكلفة');if(b)b.click()})]));
  if(cur)rib.appendChild(rgrp('بيانات تجريبية',[rbn('flask','مثال تجريبي',function(){var b=document.getElementById('cc-example-btn');if(b)b.click()},true)]));
  rib.appendChild(rgrp('التقرير',[rbn('file','معاينة التقرير',function(){if(window.CC_reportAuto)window.CC_reportAuto()}),rbn('print','طباعة / PDF',function(){if(window.CC_reportAuto)window.CC_reportAuto()})]));
- rib.appendChild(rgrp('التنقل',[rbn('shield','اختبارات',function(){location.href='index.html'}),rbn('mix','الخلطة',function(){location.href='mix.html'}),rbn('dash','اللوحة',function(){location.href='dashboard.html'})]));
+ rib.appendChild(rgrp('التنقل',[rbn('shield','اختبارات',function(){location.href='index.html'}),rbn('mix','الخلطة',function(){location.href='mix.html'}),rbn('dash','اللوحة',function(){location.href='index.html'})]));
  /* C breadcrumb */
  var title=cur?cur[2]+' <span dir="ltr" style="color:hsl(var(--muted-foreground));font-weight:600;font-size:13px">ASTM '+cur[1]+'</span>':(PAGE==='mix'?'تصميم الخلطة — ACI 211.1':PAGE==='dashboard'?'لوحة التحكم':'اختبارات المواد');
- crumb.innerHTML='<div class="cc-bc">'+(PAGE==='mix'?'تصميم الخلطة':PAGE==='dashboard'?'لوحة التحكم':'اختبارات المواد')+' /<b>'+title+'</b></div><div class="cc-seg"><a class="'+(sect==='tests'?'on':'')+'" href="index.html">اختبارات</a><a class="'+(sect==='mix'?'on':'')+'" href="mix.html">خلطة</a><a class="'+(sect==='dash'?'on':'')+'" href="dashboard.html">لوحة</a></div>';
+ crumb.innerHTML='<div class="cc-bc">'+(PAGE==='mix'?'تصميم الخلطة':PAGE==='dashboard'?'لوحة التحكم':'اختبارات المواد')+' /<b>'+title+'</b></div><div class="cc-seg"><a class="'+(sect==='tests'?'on':'')+'" href="index.html">اختبارات</a><a class="'+(sect==='mix'?'on':'')+'" href="mix.html">خلطة</a><a class="'+(sect==='dash'?'on':'')+'" href="index.html">لوحة</a></div>';
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,0)});else setTimeout(build,0);
 })();
