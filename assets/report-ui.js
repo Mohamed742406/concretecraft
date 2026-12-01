@@ -1,12 +1,12 @@
 /* report dialog: style picker (4 styles), signatures (name + image, saved with the project), remarks, live preview, print / save as PDF */
 (function(){
 var PAGE=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
-var L=function(){try{return localStorage.getItem('concretecraft-lang')==='en'?'en':'ar'}catch(e){return 'ar'}};
+var L=function(){try{return CCk.g('concretecraft-lang')==='en'?'en':'ar'}catch(e){return 'ar'}};
 var T={ar:{title:'تقرير',style:'النمط',sig:'التوقيعات',name:'الاسم',img:'صورة التوقيع',clear:'مسح',rem:'ملاحظات التقرير',hideno:'إظهار مربع رقم التقرير في الترويسة',print:'طباعة / حفظ PDF',close:'إغلاق',roles:['أجرى الاختبار','راجعه','اعتمده'],loading:'جارٍ تجهيز التقرير...'},
  en:{title:'Report',style:'Style',sig:'Signatures',name:'Name',img:'Signature image',clear:'Clear',rem:'Report remarks',hideno:'Show report-number box in header',print:'Print / Save PDF',close:'Close',roles:['Tested by','Reviewed by','Approved by'],loading:'Preparing report...'}};
 var STY=[['color','Color'],['classic','Classic'],['modern','Modern'],['formal','Formal']];
-function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
-function lw(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function ls(k,d){try{var v=CCk.g(k);return v==null?d:v}catch(e){return d}}
+function lw(k,v){try{CCk.s(k,v)}catch(e){}}
 function sig(){try{return JSON.parse(ls('cc-sig','{}'))||{}}catch(e){return {}}}
 function docNo(){var s=[].slice.call(document.querySelectorAll('span')).filter(function(x){return x.textContent.trim()==='Doc ID:'})[0];var v=s&&s.nextElementSibling&&s.nextElementSibling.textContent.trim();return v||('QF-'+PAGE.toUpperCase())}
 function small(file,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var s=Math.min(1,320/im.width,110/im.height),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/png'))};im.src=r.result};r.readAsDataURL(file)}

@@ -104,10 +104,10 @@ function showForm(){RES.style.display='none';panel.style.display='';window.scrol
 function show(r,s,i){cur={r:r,s:JSON.parse(JSON.stringify(s)),i:i};
  panel=document.querySelector('[data-sec]')?document.querySelector('[data-sec]').closest('.space-y-4'):null;
  var tabs=[].filter.call(document.querySelectorAll('button'),function(x){return /rounded-t-lg/.test(x.className)});panel=tabs[0].parentElement.parentElement;
- if(!RES){RES=document.createElement('div');panel.parentNode.insertBefore(RES,panel.nextSibling);CCRT.setRoot(render);RES.addEventListener('change',function(e){if(e.target.id==='tb-v'){try{localStorage.setItem('cc-tbv',e.target.value)}catch(x){}render()}});RES.addEventListener('click',function(e){if(e.target.closest('[data-tp]')){window.CC_trialPage();return}if(e.target.closest('[data-rp]')){window.CC_reportPage();return}if(e.target.closest('[data-md]')){window.CCMIX.demoAdm(window.CCMIX.view);return}var b=e.target.closest('[data-mv]');if(!b)return;var M=window.CCMIX;M.setView(b.getAttribute('data-mv'));cur.r=M.result;cur.s=JSON.parse(JSON.stringify(M.rstate));render()})}
+ if(!RES){RES=document.createElement('div');panel.parentNode.insertBefore(RES,panel.nextSibling);CCRT.setRoot(render);RES.addEventListener('change',function(e){if(e.target.id==='tb-v'){try{CCk.s('cc-tbv',e.target.value)}catch(x){}render()}});RES.addEventListener('click',function(e){if(e.target.closest('[data-tp]')){window.CC_trialPage();return}if(e.target.closest('[data-rp]')){window.CC_reportPage();return}if(e.target.closest('[data-md]')){window.CCMIX.demoAdm(window.CCMIX.view);return}var b=e.target.closest('[data-mv]');if(!b)return;var M=window.CCMIX;M.setView(b.getAttribute('data-mv'));cur.r=M.result;cur.s=JSON.parse(JSON.stringify(M.rstate));render()})}
  panel.style.display='none';RES.style.display='';
  var hooks=0;render();window.scrollTo(0,0)}
-function tbV(){var v=parseFloat(String(localStorage.getItem('cc-tbv')||'0.02').replace(',','.'));return v>0?v:0.02}
+function tbV(){var v=parseFloat(String(CCk.g('cc-tbv')||'0.02').replace(',','.'));return v>0?v:0.02}
 function tbRows(R,view){var v=tbV(),M=window.CCMIX,f=function(x,d){return (x*v).toFixed(d)};var rows=[['Portland cement',R.pureCementContent,f(R.pureCementContent,2)]];if(R.scmContent>0)rows.push(['Mineral addition (SCM)',R.scmContent,f(R.scmContent,2)]);rows.push(['Water (field-corrected)',R.correctedWater,f(R.correctedWater,2)],['Fine aggregate (field-corrected)',R.correctedFineAgg,f(R.correctedFineAgg,2)],['Coarse aggregate (field-corrected)',R.correctedCoarseAgg,f(R.correctedCoarseAgg,2)]);
  if(view!=='plain'&&M&&M.cmp){var C=M.cmp();(C&&C.adms||[]).forEach(function(a){var d=parseFloat(a.dosage);if(!(d>0))return;var u=String(a.unit);if(/^ml\/100/.test(u)){var ml=d*R.cementContent/100;rows.push([a.nameEn+' (ml)',ml.toFixed(0),(ml*v).toFixed(1)])}else if(/^L\/m/.test(u))rows.push([a.nameEn+' (L)',d,(d*v).toFixed(3)]);else if(/^kg\/m/.test(u))rows.push([a.nameEn+' (kg)',d,(d*v).toFixed(3)])})}
  return rows}
@@ -121,7 +121,7 @@ wait();
 /* ---- mix design report in the shared report template (English, 4 styles, signatures) ---- */
 window.CC_mixBuild=function(style,ctx,done){try{
  var M=window.CCMIX,R=M&&M.result,S=(M&&(M.rstate||M.state))||{};if(!R)throw new Error('Calculate the mix first');
- var t={};try{t=JSON.parse(localStorage.getItem('cc-proj')||'{}')}catch(x){}
+ var t={};try{t=JSON.parse(CCk.g('cc-proj')||'{}')}catch(x){}
  var AR=/[\u0600-\u06FF]/;
  function n(v,d){return (v==null||isNaN(v))?'—':Number(v).toFixed(d==null?0:d)}
  var FX={'رماد متطاير F':'Fly Ash Class F','رماد متطاير C':'Fly Ash Class C','سيليكا فيوم':'Silica Fume','خبث الأفران':'Slag'};
@@ -166,7 +166,7 @@ window.CC_mixBuild=function(style,ctx,done){try{
  CCLive.render(style,data,ctx,done)}catch(x){done(null,x)}};
 window.CC_mixTrialBuild=function(style,ctx,done){try{
  var M=window.CCMIX,R=M&&M.result,S=(M&&(M.rstate||M.state))||{};if(!R)throw new Error('Calculate the mix first');
- var t={};try{t=JSON.parse(localStorage.getItem('cc-proj')||'{}')}catch(x){}
+ var t={};try{t=JSON.parse(CCk.g('cc-proj')||'{}')}catch(x){}
  var vw=M.view==='plain'?'Mix without additions':M.view==='cmp'?'Mix with additions (from comparison)':'Mix with additions';
  var blocks=[{kind:'kv',title:'Trial Batch',items:[['Mix type',vw],['Batch volume (m³)',String(CCTB.v())],['Target strength f\'c (MPa)',String(R.designStrength!=null?S.targetStrength:'—')],['w/cm',R.wcRatio!=null?Number(R.wcRatio).toFixed(2):'—'],['Basis','Field-corrected quantities (moisture and absorption) x batch volume. Estimated: adjust after the trial batch.']]},
  {kind:'table',title:'Quantities for '+CCTB.v()+' m³',head:['Material','per m³','Trial batch (kg)'],rows:CCTB.rows(R,M.view).map(function(r){return [r[0],String(r[1]),r[2]]})}];

@@ -62,7 +62,7 @@ function render(){
 
 /* import: C39 page stores {rows, sets} in localStorage key cc-c39 on this browser. sets = 28-day specimens grouped by test date; each set = average of its specimens (ACI 214R: one test = average of the cylinders cast from one sample). Corrected strength (C39 9.2) is used. */
 document.getElementById('s-imp').addEventListener('click',function(){
- var m=document.getElementById('s-impmsg'),d;try{d=JSON.parse(localStorage.getItem('cc-c39')||'null')}catch(e){d=null}
+ var m=document.getElementById('s-impmsg'),d;try{d=JSON.parse(CCk.g('cc-c39')||'null')}catch(e){d=null}
  if(!d||!d.sets||!d.sets.length){m.textContent='لا توجد نتائج 28 يوم محفوظة من صفحة C39 على هذا المتصفح. أدخلها هناك أولاً أو اكتبها يدوياً.';return;}
  var v=d.sets.map(function(s){return s.avg}).filter(isFinite).map(function(x){return x.toFixed(1)});
  var nd=d.sets.filter(function(s){return !s.pour}).length;

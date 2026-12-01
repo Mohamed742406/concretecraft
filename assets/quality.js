@@ -56,7 +56,7 @@ function mq(e){const t=e.weightBefore1>0?Math.round((e.weightBefore1-e.weightAft
 function vq(e){const t=e.coarse34_before>0?Math.round((e.coarse34_before-e.coarse34_after)/e.coarse34_before*1e4)/100:0,r=e.coarse38_before>0?Math.round((e.coarse38_before-e.coarse38_after)/e.coarse38_before*1e4)/100:0,n=e.sand_before>0?Math.round((e.sand_before-e.sand_after)/e.sand_before*1e4)/100:0;return{coarse34_percent:t,coarse38_percent:r,sand_percent:n,coarseMaxAllowed:1,fineMaxAllowed:5,coarseComplies:t<=1&&r<=1,fineComplies:n<=5}}
 function xq(e){const t=e.clayReading1>0?Math.round(e.sandReading1/e.clayReading1*1e3)/10:0,r=e.clayReading2>0?Math.round(e.sandReading2/e.clayReading2*1e3)/10:0,i=e.clayReading1>0&&e.clayReading2>0?Math.round((t+r)/2*10)/10:t||r;return{se1:t,se2:r,average:i,minAllowed:75,complies:i>=75}}
 /* ASTM C33/C33M-24a Table 4 (coarse aggregate, clay lumps and friable particles, max %): classes A-E. Class A when not specified. */ var CLAYLIM={"A":10,"B":5,"C":5,"D":3.5,"E":2.5};
-function ccClass(){try{return localStorage.getItem('cc-class')||''}catch(x){return ''}}
+function ccClass(){try{return CCk.g('cc-class')||''}catch(x){return ''}}
 function yq(e){let t=0;for(const r of e.rows){if(r.dryWeightBefore<=0)continue;const n=(r.dryWeightBefore-r.weightAfterSoak)/r.dryWeightBefore*100,i=r.retainedPercent*n/100;t+=i}t=Math.round(t*1e3)/1e3;const L=CLAYLIM[ccClass()||'A'];return{totalCorrectedLoss:t,maxAllowed:L==null?null:L,complies:L==null?null:t<=L}}
 function Fw(e){let t=0;for(const i of e.fineRows){if(i.weightBefore<=0)continue;const a=(i.weightBefore-i.weightAfter)/i.weightBefore*100,o=i.retainedPercent*a/100;t+=o}let r=0;for(const i of e.coarseRows){if(i.weightBefore<=0)continue;const a=(i.weightBefore-i.weightAfter)/i.weightBefore*100,o=i.retainedPercent*a/100;r+=o}t=Math.round(t*1e3)/1e3,r=Math.round(r*1e3)/1e3;const n=Math.round((t+r)*1e3)/1e3;return{fineTotalLoss:t,coarseTotalLoss:r,totalLoss:n,fineMaxAllowed:10,coarseMaxAllowed:12,complies:t<=10&&r<=12}}
 function qP(e){const t=a=>{const o=a.reduce((A,c)=>A+c.weightBefore,0),s=a.reduce((A,c)=>A+c.flakyWeight,0),l=a.reduce((A,c)=>A+c.elongatedWeight,0);return{flakiness:o>0?Math.round(s/o*1e4)/100:0,elongation:o>0?Math.round(l/o*1e4)/100:0}},r=t(e.rows34),n=t(e.rows38),i=10;return{flakiness34:r.flakiness,elongation34:r.elongation,flakiness38:n.flakiness,elongation38:n.elongation,maxFlakiness:i,maxElongation:i,complies:r.flakiness<=i&&r.elongation<=i&&n.flakiness<=i&&n.elongation<=i}}
@@ -94,7 +94,7 @@ window.CCQCORE={scope:scope};
 // ---- glue: stored raw inputs -> original qualityData shape -> original $8e/q8e ----
 (function(){
 var sc=window.CCQCORE.scope,N=function(v){v=parseFloat(String(v).replace(',','.'));return isFinite(v)?v:0};
-function raw(){try{return JSON.parse(localStorage.getItem('cc-raw')||'{}')}catch(e){return {}}}
+function raw(){try{return JSON.parse(CCk.g('cc-raw')||'{}')}catch(e){return {}}}
 function build(R){
  var g=function(p){return (R[p]&&R[p].tables&&R[p].tables[0])||[]},a=function(p){return (R[p]&&R[p].all)||[]},t=function(p,i){return (R[p]&&R[p].tables&&R[p].tables[i])||[]};
  var q={};
@@ -126,30 +126,30 @@ var R=raw(),have=['c127','c128','c131','c117','d2419','c142','c88','d4791','c29'
  miss=['c127','c128','c131','c117','d2419','c142','c88','d4791','c29'].filter(function(p){return !R[p]});
 var res=sc.$8e(build(R));var CLS=[['A','Class A (C33-24a) — 10.0%'],['B','Class B (C33-24a) — 5.0%'],['C','Class C (C33-24a) — 5.0%'],['D','Class D (C33-24a) — 3.5%'],['E','Class E (C33-24a) — 2.5%']];
 var root=document.getElementById('q-root');
-var info={};try{info=JSON.parse(localStorage.getItem('cc-proj')||'{}')}catch(e){}
-var LANG='ar';try{LANG=localStorage.getItem('concretecraft-lang')==='en'?'en':'ar'}catch(e){}
+var info={};try{info=JSON.parse(CCk.g('cc-proj')||'{}')}catch(e){}
+var LANG='ar';try{LANG=CCk.g('concretecraft-lang')==='en'?'en':'ar'}catch(e){}
 function render(){res=sc.$8e(build(R));window.CCQ={res:res,info:info,have:have};(function(){var M={c127:'sgCoarse',c128:'sgFine',c131:'losAngeles',c117:'finerThan200',d2419:'sandEquivalent',c142:'clayLumps',c88:'soundness',d4791:'flatElongated',c29:'bulkDensity'};
  Object.keys(M).forEach(function(k){var o=res[M[k]];if(o&&!R[k]){['complies','fineComplies','coarseComplies'].forEach(function(f){if(f in o)o[f]=null})}})})();CCRT.reset();CCRT.begin();root.innerHTML=
  '<div class="flex items-center justify-between mb-6"><a href="tests.html" class="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">→ '+(LANG==='ar'?'رجوع للاختبارات':'Back to Tests')+'</a><div class="flex items-center gap-2"><button id="q-print" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold bg-secondary text-secondary-foreground hover:bg-secondary/80 transition-colors">'+(LANG==='ar'?'طباعة عادية':'Normal Print')+'</button><a href="mix.html" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors">'+(LANG==='ar'?'الانتقال لتصميم الخلطة':'Go to Mix Design')+' ←</a></div></div>'
  +(miss.length?'<div class="mb-4 rounded-lg border border-yellow-500/30 bg-yellow-500/5 text-yellow-500 text-xs p-3" dir="rtl">اختبارات لم تُدخل بياناتها بعد (تظهر أصفاراً): '+miss.map(function(x){return x.toUpperCase()}).join('، ')+'</div>':'')
  +CCRT.kids(sc.q8e({results:res,projectInfo:info,onPrint:function(){window.print()}}));
- var cur=(function(){try{return localStorage.getItem('cc-class')||'A'}catch(x){return ''}})(),box=document.createElement('div');box.className='cc-noprint mb-4 rounded-lg border border-border bg-card p-3 flex flex-wrap items-center gap-3';box.setAttribute('dir','rtl');
+ var cur=(function(){try{return CCk.g('cc-class')||'A'}catch(x){return ''}})(),box=document.createElement('div');box.className='cc-noprint mb-4 rounded-lg border border-border bg-card p-3 flex flex-wrap items-center gap-3';box.setAttribute('dir','rtl');
  box.innerHTML='<label class="text-xs font-bold text-foreground">فئة الخرسانة (ASTM C33 جدول 4) لحد كتل الطين</label><select id="q-cls" class="input-engineering rounded-lg border border-border bg-background px-3 py-1.5 text-xs"><option value="">— اختر الفئة —</option>'+CLS.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===cur?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select><span class="text-[10px] text-muted-foreground">حد الطين والجسيمات القابلة للتفتت للخشن حسب فئة ASTM C33/C33M-24a Table 4 (الفئة A عند عدم التحديد)</span>';
  root.insertBefore(box,root.firstChild);
- document.getElementById('q-cls').addEventListener('change',function(e){try{localStorage.setItem('cc-class',e.target.value)}catch(x){}render()});
+ document.getElementById('q-cls').addEventListener('change',function(e){try{CCk.s('cc-class',e.target.value)}catch(x){}render()});
  document.getElementById('q-print').addEventListener('click',function(){window.CC_reportPage()})}
 function qPDF(){var cls=[].slice.call(document.querySelectorAll('.cc-noprint'));var hide=cls.map(function(x){return x.style.display});
  var go=function(){return window.CCPDF.export({target:'#q-root',name:'quality_report_'+new Date().toISOString().slice(0,10),prep:function(){cls.forEach(function(x){x.style.display='none'});[].forEach.call(document.querySelectorAll('#q-root button,#q-root>div:first-child,#q-root a'),function(b){b.dataset.dsp=b.style.display;b.style.display='none'})},done:function(){cls.forEach(function(x,i){x.style.display=hide[i]});[].forEach.call(document.querySelectorAll('#q-root button,#q-root>div:first-child,#q-root a'),function(b){b.style.display=b.dataset.dsp||''})}})};
  if(window.CCPDF)return go();var sc=document.createElement('script');sc.src='assets/pdf.js';sc.onload=go;document.head.appendChild(sc)}
 root.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button');if(b&&b.textContent.trim()==='تصدير PDF'){e.stopImmediatePropagation();e.preventDefault();window.CC_reportPage()}},true);
 document.documentElement.setAttribute('dir',LANG==='ar'?'rtl':'ltr');
-try{var th=localStorage.getItem('theme')||'dark';document.documentElement.classList.add(th==='dark'?'dark':'light')}catch(e){document.documentElement.classList.add('dark')}
+try{var th=CCk.g('theme')||'dark';document.documentElement.classList.add(th==='dark'?'dark':'light')}catch(e){document.documentElement.classList.add('dark')}
 render();window.CCQ={res:res,missing:CCRT.missing,have:have,miss:miss};
 })();
 
 /* ---- quality report in the shared report template (English, 4 styles, signatures) ---- */
 window.CC_qualityBuild=function(style,ctx,done){try{
- var Q=window.CCQ;if(!Q)throw new Error('No results');var e=Q.res,t={};try{t=JSON.parse(localStorage.getItem('cc-proj')||'{}')}catch(x){}
+ var Q=window.CCQ;if(!Q)throw new Error('No results');var e=Q.res,t={};try{t=JSON.parse(CCk.g('cc-proj')||'{}')}catch(x){}
  function f(v,d){return (v==null||isNaN(v))?'—':Number(v).toFixed(d==null?2:d)}
  function st(ok){return ok==null?'Not tested':ok?'Pass':'Fail'}
  var H=['Test','Standard','Result','Limit','Status'];

@@ -3,14 +3,14 @@
 (function(){
 var root=document.getElementById('t-root');
 document.documentElement.setAttribute('dir','rtl');
-try{document.documentElement.classList.add((localStorage.getItem('theme')||'dark')==='dark'?'dark':'light')}catch(e){document.documentElement.classList.add('dark')}
-function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
+try{document.documentElement.classList.add((CCk.g('theme')||'dark')==='dark'?'dark':'light')}catch(e){document.documentElement.classList.add('dark')}
+function ls(k,d){try{var v=CCk.g(k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
 var FIELDS=[['client','العميل*'],['project','المشروع*'],['consultant','الاستشاري*'],['ref','رقم المرجع REF'],['location','الموقع*'],['structure','المبنى / العنصر الإنشائي'],['source','المصدر / المحطة*'],['permit','رقم التصريح*'],['mix','نوع الخرسانة / رقم الخلطة'],['method','طريقة أخذ العينة*'],['tech','الفني'],['receipt','تاريخ استلام العينة','date'],['ambient','درجة حرارة الجو المحيط (°م)','number'],['cement','نوع الأسمنت*'],['cementContent','محتوى الأسمنت* (كجم/م³)','number'],['spec28','مقاومة 28 يوم المطلوبة* (MPa)','number'],['tMin','حد أدنى لحرارة الخرسانة (°م)','number'],['tMax','حد أقصى لحرارة الخرسانة (°م)','number'],['sMin','حد أدنى للهبوط (مم)','number'],['sMax','حد أقصى للهبوط (مم)','number']];
 var TH=['رقم السيارة','الكمية (م³)','وقت التحميل','وقت الوصول','وقت انتهاء الصب','حرارة الخرسانة (°م)','الهبوط (مم)','عدد الأسطوانات','عدد المكعبات','ملاحظات'];
 var TK=['no','qty','load','arr','fin','temp','slump','cyl','cube','note'],TT=['text','number','time','time','time','number','number','number','number','text'];
 var db=ls('cc-tech',{}),cur=null;
-function save(){try{localStorage.setItem('cc-tech',JSON.stringify(db))}catch(e){}}
+function save(){try{CCk.s('cc-tech',JSON.stringify(db))}catch(e){}}
 function groups(){var s=ls('cc-c39',{}),g=s.groups||[];if(!Array.isArray(g))g=Object.keys(g).map(function(k){return g[k]});return g.map(function(x){var ages=x.ages;if(ages&&!Array.isArray(ages))ages=Object.keys(ages).map(function(k){return ages[k]});return{serial:x.serial,cast:x.cast,ages:(ages||[]).map(function(a){return{age:a.age,due:a.due}})}})}
 function proj(){return ls('cc-proj',{})}
 function rec(serial){if(!db[serial]){var p=proj();db[serial]={f:{client:'',project:p.projectName||'',consultant:p.consultant||'',method:'ASTM C31',tech:p.technician||''},trucks:[]}}return db[serial]}

@@ -23,7 +23,7 @@ function p0e(e){return e.replace(/[٠-٩]/g,function(t){return String(t.charCode
 function lab(ar,en){return '<span><span class="block text-foreground font-medium text-xs">'+ar+'</span><span class="block text-[9px] text-muted-foreground font-mono">'+en+'</span></span>'}
 
 /* moisture pull-from-grading (C136 page weights, saved in localStorage cc-c136): MC = (original - dry) / dry * 100. Fills the field only on click. */
-function ccMcSources(kind){var out=[],sv=null;try{sv=JSON.parse(localStorage.getItem('cc-c136')||'null')}catch(e){}if(!sv)return out;
+function ccMcSources(kind){var out=[],sv=null;try{sv=JSON.parse(CCk.g('cc-c136')||'null')}catch(e){}if(!sv)return out;
  var list=[];if(kind==='fine'){if(sv.std&&sv.std[2])list.push(['رمل',sv.std[2]]);}else{if(sv.std&&sv.std[0])list.push(['سن 3/4',sv.std[0]]);if(sv.std&&sv.std[1])list.push(['سن 3/8',sv.std[1]]);(sv.custom||[]).forEach(function(c){if(c&&c.data)list.push([c.name||'مقاس مخصص',c.data])});}
  list.forEach(function(x){var o=parseFloat(x[1].orig),d=parseFloat(x[1].dry);if(isFinite(o)&&isFinite(d)&&o>0&&d>0&&o>=d)out.push({n:x[0],mc:Math.round((o-d)/d*10000)/100});});return out;}
 function pullRow(kind){var src=ccMcSources(kind);var h='<div class="cc-pull" data-pullrow="'+kind+'" style="margin-top:-4px;margin-bottom:8px;padding:6px 8px;border:1px dashed rgba(120,160,255,.45);border-radius:8px;font-size:11px"><div class="text-[10px] text-muted-foreground">اكتب النسبة يدوياً في الخانة، أو اسحبها من أوزان صفحة التدرج:</div>';
@@ -32,7 +32,7 @@ function pullRow(kind){var src=ccMcSources(kind);var h='<div class="cc-pull" dat
 
 /* pull design inputs from the test pages (values as displayed in each test: C127/C128 results, C29 average, C136 FM) */
 var CCPULL={coarseSpecificGravity:['c127','ssd','C127 سطر ب'],coarseAbsorption:['c127','abs','C127 سطر هـ'],coarseUnitWeight:['c29','ub','C29 المتوسط'],fineSpecificGravity:['c128','ssd','C128 سطر ب'],fineAbsorption:['c128','abs','C128 سطر د'],finenessModulus:['c136','fm','C136 رمل']};
-function ccPullVal(k){var d=CCPULL[k],v=null;try{if(d[0]==='c136'){var sv=JSON.parse(localStorage.getItem('cc-c136')||'null');v=sv&&sv.fm!=null?sv.fm:null}else{var raw=JSON.parse(localStorage.getItem('cc-raw')||'{}');var e=raw[d[0]];v=e&&e.res&&e.res[d[1]]!=null?e.res[d[1]]:null}}catch(x){}
+function ccPullVal(k){var d=CCPULL[k],v=null;try{if(d[0]==='c136'){var sv=JSON.parse(CCk.g('cc-c136')||'null');v=sv&&sv.fm!=null?sv.fm:null}else{var raw=JSON.parse(CCk.g('cc-raw')||'{}');var e=raw[d[0]];v=e&&e.res&&e.res[d[1]]!=null?e.res[d[1]]:null}}catch(x){}
  var n=v==null?NaN:parseFloat(v);return isFinite(n)?n:null;}
 function ccPullBox(k){var d=CCPULL[k];if(!d)return '';var v=ccPullVal(k);return '<div class="cc-pull" data-pullrow="'+k+'" style="margin-top:6px;margin-bottom:8px;padding:5px 8px;border:1px dashed rgba(120,160,255,.45);border-radius:8px;font-size:11px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'+(v==null?'<span class="text-[10px] text-muted-foreground">لا توجد نتيجة من '+d[2]+' (أدخل الاختبار أولاً) — أو اكتب القيمة يدوياً</span>':'<span>من '+d[2]+' = <b dir="ltr">'+v+'</b></span><button type="button" data-pullk="'+k+'" class="text-xs font-bold" style="padding:2px 12px;border-radius:8px;background:hsl(var(--primary));color:hsl(var(--primary-foreground))">سحب</button>')+'</div>';}
 function pullAllBox(){var n=0;Object.keys(CCPULL).forEach(function(k){if(ccPullVal(k)!=null)n++});['coarse','fine'].forEach(function(k){if(ccMcSources(k).length===1)n++});

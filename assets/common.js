@@ -23,9 +23,9 @@ window.CC={
   var PG=(location.pathname.split('/').pop()||'').replace('.html','');
   if(!/^(c127|c128|c29|c131|c117|c142|c88|d2419|d4791)$/.test(PG))return;
   var KEY='cc-raw';
-  function rd(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+  function rd(){try{return JSON.parse(CCk.g(KEY)||'{}')}catch(e){return {}}}
   function ins(r,sel){return [].filter.call(r.querySelectorAll(sel||'input,select'),function(i){return i.type!=='file'&&!i.hasAttribute('data-cc-skip')}).map(function(i){return i.value});}
-  function proj(){var o={},m={'اسم المشروع':'projectName','المقاول':'contractor','الاستشاري':'consultant','رقم العينة':'sampleNumber','تاريخ الاختبار':'testDate'};Object.keys(m).forEach(function(k){var i=document.querySelector('input[placeholder="'+k+'"]');if(i&&i.value)o[m[k]]=i.value;});try{var p=JSON.parse(localStorage.getItem('cc-proj')||'{}');Object.keys(o).forEach(function(k){p[k]=o[k]});localStorage.setItem('cc-proj',JSON.stringify(p))}catch(e){}}
+  function proj(){var o={},m={'اسم المشروع':'projectName','المقاول':'contractor','الاستشاري':'consultant','رقم العينة':'sampleNumber','تاريخ الاختبار':'testDate'};Object.keys(m).forEach(function(k){var i=document.querySelector('input[placeholder="'+k+'"]');if(i&&i.value)o[m[k]]=i.value;});try{var p=JSON.parse(CCk.g('cc-proj')||'{}');Object.keys(o).forEach(function(k){p[k]=o[k]});CCk.s('cc-proj',JSON.stringify(p))}catch(e){}}
   /* results published for the mix design pull buttons: the displayed values only (no calculation here) */
   function txt(t,r){try{return String(CC.cell(t,r,1).textContent).trim()}catch(e){return ''}}
   function pubRes(){var t=CC.tables()[0];if(!t)return null;var ro=[].slice.call(t.querySelectorAll('input'));
@@ -35,7 +35,7 @@ window.CC={
       var dens=[1,2,3].map(function(c){return tr[2].cells[c]?parseFloat(tr[2].cells[c].textContent):NaN});var okd=ia2&&dens.every(function(d){return isFinite(d)&&d>0});var av=parseFloat(tr[3].cells[1].textContent);
       return {ub:okd&&isFinite(av)&&av>0&&!/⚠/.test(tr[2].textContent)?String(av):null};}
     return null;}
-  function save(){proj();var o=rd();var e={all:ins(document),tables:CC.tables().map(function(t){return ins(t,'input')}),at:Date.now()};var r=pubRes();if(r)e.res=r;o[PG]=e;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(er){}}
+  function save(){proj();var o=rd();var e={all:ins(document),tables:CC.tables().map(function(t){return ins(t,'input')}),at:Date.now()};var r=pubRes();if(r)e.res=r;o[PG]=e;try{CCk.s(KEY,JSON.stringify(o))}catch(er){}}
   document.addEventListener('input',function(){save();setTimeout(save,0)},true);document.addEventListener('change',function(){save();setTimeout(save,0)},true);
   addEventListener('load',function(){setTimeout(function(){var s0=rd()[PG];if(s0&&!s0.res)save();},900)},false);
   /* restore saved values when the page is opened again */

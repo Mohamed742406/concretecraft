@@ -6,7 +6,7 @@
    Only the refresh token is stored, never the password. Nothing secret lives here: the web apiKey is public by design. */
 (function(){
 var FB=window.CC_FB||{};
-function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function store(k,v){try{if(v===undefined)return JSON.parse(CCk.g(k)||'null');CCk.s(k,JSON.stringify(v))}catch(e){}}
 function dirBase(){var u=location.href.split('#')[0].split('?')[0];return u.replace(/\/[^\/]*$/,'')}
 function cfg(){var c={apiKey:FB.apiKey||'',projectId:FB.projectId||'',baseUrl:FB.baseUrl||'',fsBase:'',authBase:'',tokenBase:''};
  var s=store('cc_fb_cfg');if(s&&s.apiKey&&s.projectId){c.apiKey=s.apiKey;c.projectId=s.projectId;c.baseUrl=s.baseUrl||c.baseUrl;c.fsBase=s.fsBase||'';c.authBase=s.authBase||'';c.tokenBase=s.tokenBase||''}
@@ -87,7 +87,7 @@ function panel(){
   +'<div style="'+SEC+'" id="cc-clctl"></div>'
   +'<div style="'+SEC+'"><b>1. التوقيعات والختم</b><small style="color:#555;display:block;margin:4px 0">الصور بتتحفظ على الجهاز ده بس.</small>'
   +'<label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="lbst" '+(lab().stampShow?'checked':'')+' style="width:18px;height:18px"><span>إظهار الختم على كل التقارير (الافتراضي: مخفي)</span></label>'
-  +'<label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="lbsg" '+(localStorage.getItem('cc-sigshow')==='1'?'checked':'')+' style="width:18px;height:18px"><span>إظهار صور التوقيعات على التقارير (الافتراضي: مخفي)</span></label>'+['صورة الختم|stamp'].map(function(x){x=x.split('|');return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>'+x[0]+(lab()[x[1]]?' ✓':'')+'</span><label style="'+B+';'+S+'">اختيار صورة<input type="file" accept="image/*" data-lbf="'+x[1]+'" style="display:none"></label></div>'}).join('')
+  +'<label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="lbsg" '+(CCk.g('cc-sigshow')==='1'?'checked':'')+' style="width:18px;height:18px"><span>إظهار صور التوقيعات على التقارير (الافتراضي: مخفي)</span></label>'+['صورة الختم|stamp'].map(function(x){x=x.split('|');return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>'+x[0]+(lab()[x[1]]?' ✓':'')+'</span><label style="'+B+';'+S+'">اختيار صورة<input type="file" accept="image/*" data-lbf="'+x[1]+'" style="display:none"></label></div>'}).join('')
   +'<small style="color:#555;display:block">صور التوقيعات الثلاثة بتترفع من نافذة التقرير (قسم التوقيعات) زي ما هي.</small></div>'
   +'<div style="'+SEC+'"><b>2. ترويسة المعمل والشعار</b><label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="lblh" '+(lab().lh?'checked':'')+' style="width:18px;height:18px"><span>طباعة ترويسة المعمل في التقارير (الافتراضي: مقفول)</span></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" id="lbn" value="'+esc(lab().name||'')+'" placeholder="اسم المعمل" style="'+I+'"><input type="text" id="lbl" value="'+esc(lab().line||'')+'" placeholder="سطر فني (اختياري)" style="'+I+'"></div><textarea id="lba" placeholder="العنوان / الهاتف / الإيميل (سطرين)" rows="2" style="'+I+';margin-top:8px">'+esc(lab().addr||'')+'</textarea><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px"><span>شعار المعمل'+(lab().logo?' ✓':'')+'</span><label style="'+B+';'+S+'">اختيار صورة<input type="file" accept="image/*" data-lbf="logo" style="display:none"></label></div></div>'
   
@@ -101,14 +101,14 @@ function panel(){
  document.body.appendChild(d);var $=function(i){return d.querySelector('#'+i)};
  $('cvx').onclick=function(){d.remove()};
  if(window.CCClients&&d.querySelector('#cc-clctl'))CCClients.mount(d.querySelector('#cc-clctl'));
- $('lblh').onchange=function(){setLab('lh',this.checked)};$('lbsg').onchange=function(){try{localStorage.setItem('cc-sigshow',this.checked?'1':'0')}catch(e){}};$('lbst').onchange=function(){setLab('stampShow',this.checked)};
+ $('lblh').onchange=function(){setLab('lh',this.checked)};$('lbsg').onchange=function(){try{CCk.s('cc-sigshow',this.checked?'1':'0')}catch(e){}};$('lbst').onchange=function(){setLab('stampShow',this.checked)};
  [['lbn','name'],['lbl','line'],['lba','addr']].forEach(function(x){$(x[0]).oninput=function(){setLab(x[1],this.value)}});
  [].forEach.call(d.querySelectorAll('[data-lbf]'),function(i){i.onchange=function(){var f=i.files[0],k=i.getAttribute('data-lbf');if(!f)return;if(f.size>1500000)return alert('الصورة كبيرة (أكتر من 1.5MB)');var r=new FileReader();r.onload=function(){setLab(k,r.result);d.remove();panel()};r.readAsDataURL(f)}});
  $('cvq').onchange=function(){setOpt('qr',this.checked)};
  var again=function(){d.remove();panel()},fail=function(e){alert('فشل الدخول: '+(e&&e.message||e))};
  $('cveb').onclick=function(){if(!cfg().configured)return alert('اضبط إعدادات Firebase أولاً');signInEmail($('cve').value.trim(),$('cvp').value).then(again,fail)};
  $('cvgb').onclick=function(){if(!cfg().configured)return alert('اضبط إعدادات Firebase أولاً');signInGoogle().then(again,fail)};
- var ob=$('cvout');if(ob)ob.onclick=function(){localStorage.removeItem('cc_fb_auth');_tok=null;again()};
+ var ob=$('cvout');if(ob)ob.onclick=function(){CCk.d('cc_fb_auth');_tok=null;again()};
  $('cvinfo').innerHTML=L?('آخر تقرير: <bdi dir="ltr">'+L.id+'</bdi>'+(L.pub?' (منشور، الرابط شغال)':' (لم يُنشر بعد: سجّل دخول المعمل ثم اطبع التقرير تاني)')):'افتح تقرير أولاً (معاينة/طباعة) علشان يتكوّن له رمز.';
  $('cvdl').onclick=function(){var l=lastRec();if(!l)return alert('افتح تقرير أولاً');qrPng(l,function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=l.id+'-qr.png';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},500)})};
  $('cvcp').onclick=function(){var l=lastRec();if(!l)return alert('افتح تقرير أولاً');var u=verifyUrl(l.tok),ok=function(){alert('تم نسخ الرابط')};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,function(){prompt('انسخ الرابط:',u)});else prompt('انسخ الرابط:',u)};
@@ -123,11 +123,11 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 /* per-tab backup: export / import this test page's data (header buttons) */
 (function(){var PG=(location.pathname.split('/').pop()||'').replace('.html',''),TB={c136:['cc-c136'],cubes:['cc-cubes'],tech:['cc-tech'],c127:0,c128:0,c29:0,c88:0,c142:0,c117:0,c131:0,d2419:0,d4791:0,c40:0,c39:0};
  if(!(PG in TB))return;var SEPK=TB[PG];
- function dl(name,obj){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},300);try{localStorage.setItem('cc-lastbackup',Date.now())}catch(e){}}
- function ex(){var d={};if(SEPK)SEPK.forEach(function(x){d[x]=localStorage.getItem(x)});else{try{var r=JSON.parse(localStorage.getItem('cc-raw')||'{}');d['cc-raw.'+PG]=JSON.stringify(r[PG]||null)}catch(e){}}dl('concretecraft-'+PG+'.json',{app:'ConcreteCraft',v:1,scope:PG,data:d})}
+ function dl(name,obj){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj)],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},300);try{CCk.s('cc-lastbackup',Date.now())}catch(e){}}
+ function ex(){var d={};if(SEPK)SEPK.forEach(function(x){d[x]=CCk.g(x)});else{try{var r=JSON.parse(CCk.g('cc-raw')||'{}');d['cc-raw.'+PG]=JSON.stringify(r[PG]||null)}catch(e){}}dl('concretecraft-'+PG+'.json',{app:'ConcreteCraft',v:1,scope:PG,data:d})}
  function im(f){var r=new FileReader();r.onload=function(){var j;try{j=JSON.parse(r.result);if(!j||j.app!=='ConcreteCraft'||!j.data)throw 0}catch(e){return alert('الملف ده مش نسخة ConcreteCraft صالحة. ما اتغيرش حاجة.')}
   if(j.scope!==PG)return alert('الملف ده للتبويب "'+j.scope+'" مش "'+PG+'". ما اتغيرش حاجة.');if(!confirm('هيتم استبدال بيانات التبويب ده. متأكد؟'))return;
-  if(SEPK)SEPK.forEach(function(x){if(j.data[x]!=null)localStorage.setItem(x,j.data[x])});else{var raw={};try{raw=JSON.parse(localStorage.getItem('cc-raw')||'{}')}catch(e){}var v=JSON.parse(j.data['cc-raw.'+PG]||'null');if(v)raw[PG]=v;else delete raw[PG];localStorage.setItem('cc-raw',JSON.stringify(raw))}location.reload()};r.readAsText(f)}
+  if(SEPK)SEPK.forEach(function(x){if(j.data[x]!=null)CCk.s(x,j.data[x])});else{var raw={};try{raw=JSON.parse(CCk.g('cc-raw')||'{}')}catch(e){}var v=JSON.parse(j.data['cc-raw.'+PG]||'null');if(v)raw[PG]=v;else delete raw[PG];CCk.s('cc-raw',JSON.stringify(raw))}location.reload()};r.readAsText(f)}
  function add(){var n=0,iv=setInterval(function(){n++;var g=document.getElementById('cc-verbtn');
   if(g&&!document.getElementById('cc-bkx')){var mk=function(id,t,txt){var b=document.createElement('button');b.type='button';b.id=id;b.className=g.className;b.title=t;b.setAttribute('data-cc-skip','1');b.innerHTML='<span style="font-size:15px;line-height:1">'+txt+'</span>';return b};
    var x=mk('cc-bkx','تصدير بيانات التبويب ده (JSON)','⬇'),i=mk('cc-bki','استيراد بيانات التبويب ده (JSON)','⬆'),fi=document.createElement('input');fi.type='file';fi.accept='.json,application/json';fi.style.display='none';fi.setAttribute('data-cc-skip','1');
@@ -142,6 +142,6 @@ function exportQr(res,cb){if(!res||!res.rec){alert('مفيش كيو ار للت�
 
 /* returning from a Google redirect (mobile / blocked popup): finish the sign-in */
 (function(){try{if(!store('cc_g_redir'))return;var C=cfg(),base='https://www.gstatic.com/firebasejs/10.12.2/';
- loadJs(base+'firebase-app-compat.js').then(function(){return loadJs(base+'firebase-auth-compat.js')}).then(function(){if(!firebase.apps.length)firebase.initializeApp({apiKey:C.apiKey,authDomain:C.projectId+'.firebaseapp.com',projectId:C.projectId});return firebase.auth().getRedirectResult()}).then(function(r){try{localStorage.removeItem('cc_g_redir')}catch(e){}if(r&&r.user){authSave({refreshToken:r.user.refreshToken,email:r.user.email})}}).catch(function(){try{localStorage.removeItem('cc_g_redir')}catch(e){}})}catch(e){}})();
-window.CCVer={signInGoogle:signInGoogle,exportQr:exportQr,wrap:wrap,wrapBS:wrapBS,publish:publish,statusText:statusText,panel:panel,sha256:sha256,cfg:cfg,signedIn:signedIn,lastRec:lastRec,signInEmail:signInEmail,verifyUrl:verifyUrl,qrData:qrData,opts:opts};
+ loadJs(base+'firebase-app-compat.js').then(function(){return loadJs(base+'firebase-auth-compat.js')}).then(function(){if(!firebase.apps.length)firebase.initializeApp({apiKey:C.apiKey,authDomain:C.projectId+'.firebaseapp.com',projectId:C.projectId});return firebase.auth().getRedirectResult()}).then(function(r){try{CCk.d('cc_g_redir')}catch(e){}if(r&&r.user){authSave({refreshToken:r.user.refreshToken,email:r.user.email})}}).catch(function(){try{CCk.d('cc_g_redir')}catch(e){}})}catch(e){}})();
+window.CCVer={getToken:getToken,signInGoogle:signInGoogle,exportQr:exportQr,wrap:wrap,wrapBS:wrapBS,publish:publish,statusText:statusText,panel:panel,sha256:sha256,cfg:cfg,signedIn:signedIn,lastRec:lastRec,signInEmail:signInEmail,verifyUrl:verifyUrl,qrData:qrData,opts:opts};
 })();

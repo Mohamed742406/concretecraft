@@ -126,7 +126,7 @@ function render(){
  insertAfterTabs(weightsHtml(type)+tableHtml(type,res)+curveCard(type,res));
  wireTable();
 }
-function saveSt(){try{var cu=[];for(var k=0;k<customCount;k++){var ti=4+k;cu.push({name:TYPES[ti].en,names:NAMES[ti],data:data[ti],edits:edits[ti]});}var fr=calc(2);localStorage.setItem('cc-c136',JSON.stringify({std:[0,1,2].map(function(i){return data[i]}),blend:blend,custom:cu,fm:fr.hasData?CC.fmt(fr.fm,2):null,at:Date.now()}))}catch(e){}}
+function saveSt(){try{var cu=[];for(var k=0;k<customCount;k++){var ti=4+k;cu.push({name:TYPES[ti].en,names:NAMES[ti],data:data[ti],edits:edits[ti]});}var fr=calc(2);CCk.s('cc-c136',JSON.stringify({std:[0,1,2].map(function(i){return data[i]}),blend:blend,custom:cu,fm:fr.hasData?CC.fmt(fr.fm,2):null,at:Date.now()}))}catch(e){}}
 function patch(){
  var res=calc(type);saveSt();
  var tb=root.querySelector('table');if(!tb)return;
@@ -176,6 +176,6 @@ panel.querySelector('[data-cn=ok]').addEventListener('click',function(){var nm=p
 specRow.querySelectorAll('button').forEach(function(b,i){b.addEventListener('click',function(){spec=i;edits.forEach(function(e,ti){if(ti>=4)return;e.min={};e.max={};});render();});});
 [].forEach.call(tabs.querySelectorAll('button'),function(b,i){if(b.title||b.hasAttribute('data-ct')||b.hasAttribute('data-addct'))return;b.addEventListener('click',function(){type=i;render();});});
 var pbtn=tabs.querySelector('button[title]');if(pbtn)pbtn.addEventListener('click',function(){window.CC_report()});
-try{var sv=JSON.parse(localStorage.getItem('cc-c136')||'null');if(sv){(sv.std||[]).forEach(function(d,i){if(d&&i<3)data[i]=Object.assign({cum:[],orig:'',dry:'',wash:''},d)});if(sv.blend&&sv.blend.length===3)blend=sv.blend;(sv.custom||[]).forEach(function(c){addCustom(c.name,c.names);var ti=3+customCount;data[ti]=c.data?Object.assign({cum:[],orig:'',dry:'',wash:''},c.data):data[ti];edits[ti]=c.edits||edits[ti];});saveSt();type=0;}}catch(e){}
+try{var sv=JSON.parse(CCk.g('cc-c136')||'null');if(sv){(sv.std||[]).forEach(function(d,i){if(d&&i<3)data[i]=Object.assign({cum:[],orig:'',dry:'',wash:''},d)});if(sv.blend&&sv.blend.length===3)blend=sv.blend;(sv.custom||[]).forEach(function(c){addCustom(c.name,c.names);var ti=3+customCount;data[ti]=c.data?Object.assign({cum:[],orig:'',dry:'',wash:''},c.data):data[ti];edits[ti]=c.edits||edits[ti];});saveSt();type=0;}}catch(e){}
 render();
 })();

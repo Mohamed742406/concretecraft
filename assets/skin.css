@@ -89,7 +89,8 @@ html[data-ccl=C] .cc-main>main{padding-top:18px}
  html[data-ccl=C] .cc-crumb{padding:8px 12px}html[data-ccl=C] .cc-crumb .cc-seg{display:none}
  .cc-tabs{padding:6px 8px 0}
  #cc-example-btn span{display:none!important}
- .cc-ctl .cc-seg{display:none}.cc-side .cc-ctl-m{display:flex;gap:8px;padding:0 8px 12px}
+ html[data-ccl] body{overflow-x:clip}
+ .cc-ctl{display:none!important}.cc-side .cc-ctl-m{display:flex;gap:8px;padding:0 8px 12px}
 }
 @media(max-width:768px){html[data-ccl] .cc-main>header button[class*='hover:opacity-80']{display:none!important}html[data-ccl] .cc-main>header>div>div{min-width:0;flex-wrap:nowrap;gap:6px!important}html[data-ccl] .cc-main>header button{padding-inline:8px!important}}
 @media(min-width:769px){.cc-ctl-m{display:none!important}}

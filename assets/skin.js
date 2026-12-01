@@ -2,8 +2,8 @@
 (function(){
 var base=(document.currentScript&&document.currentScript.src||'').replace(/[^\/]*$/,'');
 var R=document.documentElement;
-function ls(k,d){try{var v=localStorage.getItem(k);return v==null?d:v}catch(e){return d}}
-function lw(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function ls(k,d){try{var v=CCk.g(k);return v==null?d:v}catch(e){return d}}
+function lw(k,v){try{CCk.s(k,v)}catch(e){}}
 var L=ls('cc-layout','A');if('ABC'.indexOf(L)<0)L='A';
 R.setAttribute('data-ccl',L);if(ls('cc-side','1')==='0')R.setAttribute('data-ccside','0');
 ['skin-tokens.css','skin.css'].forEach(function(f){var l=document.createElement('link');l.rel='stylesheet';l.href=base+f;document.head.appendChild(l);});
@@ -40,7 +40,7 @@ function build(){
  /* rail (A, C) */
  var rail=document.createElement('nav');rail.className='cc-rail';
  var sect=PAGE==='mix'?'mix':PAGE==='dashboard'?'dash':'tests';
- rail.innerHTML='<a class="logo" href="index.html" style="'+(L==='C'?'':'display:none')+'">'+IC.flask+'</a><a class="'+(sect==='tests'?'on':'')+'" href="index.html" title="اختبارات المواد">'+IC.shield+'</a><a class="'+(sect==='mix'?'on':'')+'" href="mix.html" title="تصميم الخلطة">'+IC.mix+'</a><a class="'+(sect==='dash'?'on':'')+'" href="index.html" title="لوحة التحكم">'+IC.dash+'</a><a class="'+(PAGE==='stats'?'on':'')+'" href="stats.html" title="الإحصاء وقبول المقاومة">'+IC.file+'</a>';
+ rail.innerHTML='<a class="logo" href="index.html" style="'+(L==='C'?'':'display:none')+'">'+IC.flask+'</a><a class="'+(sect==='tests'?'on':'')+'" href="index.html" title="اختبارات المواد">'+IC.shield+'</a><a class="'+(sect==='mix'?'on':'')+'" href="mix.html" title="تصميم الخلطة">'+IC.mix+'</a><a class="'+(sect==='dash'?'on':'')+'" href="index.html" title="لوحة التحكم">'+IC.dash+'</a><a class="'+(PAGE==='stats'?'on':'')+'" href="stats.html" title="الإحصاء وقبول المقاومة">'+IC.file+'</a><a class="'+(PAGE==='station'?'on':'')+'" href="station.html" title="المحطة"><svg viewBox="0 0 24 24"><path d="M3 21V9l6 3V9l6 3V4h6v17z"/></svg></a>';
  document.body.appendChild(rail);
  /* status bar (A) and bottom nav (A, C) and fab (B) */
  var st=document.createElement('div');st.className='cc-status';st.innerHTML='<span>● محفوظ تلقائياً</span><span>الحسابات: دقة كاملة · العرض: تقريب المواصفة</span>';document.body.appendChild(st);

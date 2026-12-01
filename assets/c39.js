@@ -62,7 +62,7 @@ function chart(){var pts=rows.map(function(r){return{a:CC.num(r.age),s:sv(r)}}).
  var line=pts.map(function(p,i){return (i?'L':'M')+X(p.a)+' '+Y(p.s)}).join(' ');
  var dots=pts.map(function(p){return '<circle cx="'+X(p.a)+'" cy="'+Y(p.s)+'" r="4" fill="#f59e0b"/>'}).join('');
  return '<div class="recharts-responsive-container" style="width:100%;height:220px" data-dyn="chart"><svg viewBox="0 0 '+W+' '+H+'" width="100%" height="220" style="direction:ltr">'+g+'<path d="'+line+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'+dots+'</svg></div>';}
-function saveStore(){try{localStorage.setItem('cc-c39',JSON.stringify({rows:rows,sets:tests28(),groups:groupsLog(),at:Date.now()}));}catch(e){}}
+function saveStore(){try{CCk.s('cc-c39',JSON.stringify({rows:rows,sets:tests28(),groups:groupsLog(),at:Date.now()}));}catch(e){}}
 function render(){saveStore();
  var firstBtns=[].filter.call(sec.querySelectorAll('button'),function(b){return /إضافة عينة/.test(b.textContent)});
  firstBtns.forEach(function(btn){

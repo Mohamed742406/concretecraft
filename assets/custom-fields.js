@@ -3,8 +3,8 @@
    index-based input scripts are unaffected. */
 (function(){
 var KEY='cc-custom';
-function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function save(a){try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}}
+function load(){try{var a=JSON.parse(CCk.g(KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function save(a){try{CCk.s(KEY,JSON.stringify(a))}catch(e){}}
 window.CC_customFields=function(){return load().filter(function(f){return f&&(String(f.l||'').trim()||String(f.v||'').trim())}).map(function(f){return [String(f.l||'').trim()||'Field',String(f.v||'').trim()]})};
 function init(){
   var pn=document.querySelector('input[placeholder="اسم المشروع"]');if(!pn||document.querySelector('.cc-cf'))return;
