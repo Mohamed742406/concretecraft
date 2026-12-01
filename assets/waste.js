@@ -40,7 +40,7 @@ function figures(){var P=prod(),W=wasteRows(),pt=0,wt=0;Object.keys(P.g).forEach
 function capRows(F){var cap=setting('cap'),tg=setting('tgt');
  return Object.keys(F.P.d).filter(function(d){return d}).sort().reverse().map(function(d){var q=F.P.d[d];return {d:d,q:q,cap:cap,util:(!isNaN(cap)&&cap>0)?q/cap*100:null,tg:tg,diff:isNaN(tg)?null:q-tg}})}
 function drawKpi(F){var cr=capRows(F);var days=cr.length,avg=days?F.pt/days:null;
- var K=[['إنتاج الفترة م³',r3(F.pt)],['هالك م³',r3(F.wt)],['نسبة الهالك %',F.pct==null?'—':r2(F.pct)],['متوسط الإنتاج اليومي م³',avg==null?'—':r2(avg)]];
+ var K=[['إنتاج الفترة م٣',r3(F.pt)],['هالك م٣',r3(F.wt)],['نسبة الهالك %',F.pct==null?'—':r2(F.pct)],['متوسط الإنتاج اليومي م٣',avg==null?'—':r2(avg)]];
  $('kp').innerHTML=K.map(function(k){return '<div class="card"><small>'+k[0]+'</small><div class="n">'+k[1]+'</div></div>'}).join('')}
 function drawWaste(F){
  var h;if(F.pct==null)h='<span class="sm">مفيش إنتاج في الفترة، فنسبة الهالك مش بتتحسب.</span>';
@@ -58,7 +58,7 @@ function drawCap(F){var C=capRows(F),cap=setting('cap'),tg=setting('tgt');
  var s='';if(isNaN(cap))s+='<span class="sm">الطاقة القصوى مش مكتوبة (صفحة الخلطات والمعدلات)، فالاستغلال مش بيتحسب. </span>';
  if(isNaN(tg))s+='<span class="sm">الهدف اليومي مش مكتوب. </span>';
  if(C.length){var mx=C.reduce(function(a,r){return r.q>a?r.q:a},0),up=C.filter(function(r){return r.tg!=null&&!isNaN(r.tg)&&r.q>=r.tg}).length,ut=C.filter(function(r){return r.util!=null});
-  s+='أيام فيها إنتاج: <b>'+C.length+'</b>، أعلى يوم: <b>'+r3(mx)+'</b> م³'+(!isNaN(tg)?'، أيام حققت الهدف: <b>'+up+'</b>':'')+(ut.length?'، متوسط الاستغلال: <b>'+r2(ut.reduce(function(a,r){return a+r.util},0)/ut.length)+'%</b>':'')}
+  s+='أيام فيها إنتاج: <b>'+C.length+'</b>، أعلى يوم: <b>'+r3(mx)+'</b> م٣'+(!isNaN(tg)?'، أيام حققت الهدف: <b>'+up+'</b>':'')+(ut.length?'، متوسط الاستغلال: <b>'+r2(ut.reduce(function(a,r){return a+r.util},0)/ut.length)+'%</b>':'')}
  if(((D.cost||{}).demoSet)&&(isNaN(num((D.settings||{}).cap))||isNaN(num((D.settings||{}).tgt))))s+=' <span class="sm">[مثال] الطاقة والهدف ومعيار الهالك هنا قيم المثال لحد ما تكتب قيمك.</span>';
  $('capsum').innerHTML=s;
  $('kt').innerHTML=C.length?C.map(function(r){return '<tr><td>'+E(r.d)+'</td><td>'+r3(r.q)+'</td><td>'+(isNaN(r.cap)?'—':r2(r.cap))+'</td><td>'+(r.util==null?'—':r2(r.util))+'</td><td>'+(isNaN(r.tg)?'—':r2(r.tg))+'</td><td>'+(r.diff==null?'—':r2(r.diff))+'</td></tr>'}).join(''):'<tr><td colspan="6" class="empty">مفيش إنتاج بتواريخ في الفترة.</td></tr>'}

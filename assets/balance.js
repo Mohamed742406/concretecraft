@@ -38,7 +38,7 @@ function drawBal(){var C=calc(),R=C.rows;
  if(!R.length)h+='<div class="empty">مفيش خامات لحساب الرصيد.</div>';
  else if(!al.length)h+='<div style="color:#86efac">كل الخامات فوق حد التنبيه.'+(R.some(function(r){return isNaN(r.lim)})?' <span class="sm">(فيه خامات من غير حد تنبيه، مش بتتنبه.)</span>':'')+'</div>';
  else h+=al.map(function(r){return '<div style="padding:6px 0;border-bottom:1px solid #334155;color:'+STC[r.st]+'">'+(r.st==='neg'?'⛔ ':'⚠ ')+E(mname(r.m))+': '+STL[r.st]+'، الرصيد '+rnd(r.bal)+' '+E(r.m.unit||'')+(isNaN(r.lim)?'':' (الحد '+rnd(r.lim)+')')+'</div>'}).join('');
- if(C.missing>0)h+='<div class="sm" style="margin-top:8px;color:#fcd34d">تنبيه: '+rnd(C.missing)+' م³ إنتاج من غير درجة محددة، مش داخل في الاستهلاك.</div>';
+ if(C.missing>0)h+='<div class="sm" style="margin-top:8px;color:#fcd34d">تنبيه: '+rnd(C.missing)+' م٣ إنتاج من غير درجة محددة، مش داخل في الاستهلاك.</div>';
  $('alerts').innerHTML=h}
 function drawAdj(){var rows=D.adj.slice().sort(function(x,y){return (y.date||'').localeCompare(x.date||'')});
  $('at').innerHTML=rows.length?rows.map(function(r){return '<tr data-id="'+r.id+'"><td><input type="date" data-f="date" value="'+E(r.date)+'" style="min-width:130px"></td><td><select data-f="mat" style="'+SEL+'">'+mopts(r.mat)+'</select></td><td><input data-f="qty" value="'+E(r.qty)+'" inputmode="decimal" placeholder="مثال: -5"></td><td><input data-f="note" value="'+E(r.note)+'" style="min-width:200px"></td><td><button class="del" data-del="'+r.id+'">حذف</button></td></tr>'}).join(''):'<tr><td colspan="5" class="empty">مفيش تسويات. التسوية بتصحح الرصيد بعد جرد فعلي (سالب = نقص).</td></tr>'}

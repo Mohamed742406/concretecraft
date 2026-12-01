@@ -9,7 +9,7 @@ function allRecs(D){return D.materials.concat(D.grades,D.inward,D.deliveries,D.p
 function hasReal(D){return allRecs(D).some(function(x){return !x.demo})}
 function hasDemo(D){return allRecs(D).some(function(x){return x.demo})}
 function demoMats(D){var m=D.materials.filter(function(x){return x.demo});if(m.length)return m;
- [['خامة 1','طن','50','10'],['خامة 2','م³','200','40'],['خامة 3','م³','150','30']].forEach(function(r){D.materials.push({id:uid(),demo:1,name:TAG+r[0],unit:r[1],open:r[2],alert:r[3]})});return D.materials.filter(function(x){return x.demo})}
+ [['خامة 1','طن','50','10'],['خامة 2','م٣','200','40'],['خامة 3','م٣','150','30']].forEach(function(r){D.materials.push({id:uid(),demo:1,name:TAG+r[0],unit:r[1],open:r[2],alert:r[3]})});return D.materials.filter(function(x){return x.demo})}
 function demoGrades(D){var g=D.grades.filter(function(x){return x.demo});if(g.length)return g;var M=demoMats(D);
  [['درجة 1',['0.30','0.45','0.70']],['درجة 2',['0.35','0.42','0.68']]].forEach(function(r){var o={};M.forEach(function(m,k){o[m.id]=r[1][k]||''});D.grades.push({id:uid(),demo:1,code:TAG+r[0],desc:'وصف مثال',rates:o,ref:''})});return D.grades.filter(function(x){return x.demo})}
 function pad(n){return ('0000'+n).slice(-4)}
@@ -70,7 +70,7 @@ function bar(D,kind,after){var el=document.getElementById('demobar');if(!el)retu
 function sigHtml(R,ctx){var S=ctx.sig||{};var v=[0,1,2].map(function(i){return {name:(S.names||[])[i]||'',img:(S.imgs||[])[i]||''}});var rl=[0,1,2].map(function(i){return (S.roles&&S.roles[i])||['Tested by','Reviewed by','Approved by'][i]});return R.sig(rl,v)}
 function report(o){/* o:{title,std,name,key,body:function(R,ctx)->[bodyHtml,...pages bodies sans signature], demo:bool} */
  window.CC_report({key:o.key,name:o.name,docNo:'ST-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(o.key||'').toUpperCase(),build:function(style,ctx,done){try{var R=window.CCReport;var bodies=o.pages(R,ctx);var N=bodies.length;var d=new Date().toISOString().slice(0,10);
-  var pages=bodies.map(function(b,i){return R.page({title:o.title,sub:'ConcreteCraft Laboratory Report'+(o.demo?' - includes SAMPLE data':''),std:o.std||'',docNo:ctx.docNo,hideNo:ctx.hideNo,noLabel:'Report No.',revLabel:'Rev.',rev:'01',date:d,body:b+(i===N-1?sigHtml(R,ctx):''),foot:'Results relate only to the items tested',pageNo:(i+1)+' / '+N})});
+  var pages=bodies.map(function(b,i){return R.page({title:o.title,sub:'ConcreteCraft Laboratory Report'+(o.demo?' - includes SAMPLE data':''),std:o.std||'',docNo:ctx.docNo,hideNo:ctx.hideNo,noLabel:'Report No.',revLabel:'Rev.',rev:'01',date:d,body:b+(i===N-1?sigHtml(R,ctx):''),foot:'',pageNo:(i+1)+' / '+N})});
   done(R.doc(style,pages,ctx.fontBase))}catch(x){done(null,x)}}})}
 window.CCSt={KEY:KEY,TAG:TAG,load:load,save:save,uid:uid,esc:esc,hasReal:hasReal,hasDemo:hasDemo,bar:bar,report:report};
 })();

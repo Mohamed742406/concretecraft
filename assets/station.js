@@ -9,7 +9,7 @@ function inp(v,attrs){return '<input value="'+esc(v)+'" '+(attrs||'')+'>'}
 function render(){
  var mt=$('mt');
  mt.innerHTML=D.materials.length?D.materials.map(function(m){return '<tr data-id="'+m.id+'"><td>'+inp(m.name,'data-f="name" placeholder="اسم الخامة"')+'</td><td>'+inp(m.unit,'data-f="unit" placeholder="الوحدة"')+'</td><td>'+inp(m.open,'data-f="open" inputmode="decimal"')+'</td><td>'+inp(m.alert,'data-f="alert" inputmode="decimal"')+'</td><td><button class="del" data-del="'+m.id+'">حذف</button></td></tr>'}).join(''):'<tr><td colspan="5" class="empty">لسه ما اتضافتش خامات. اضغط "+ خامة".</td></tr>';
- head=function(){var gh='<tr><th>كود الدرجة</th><th>الوصف</th>'+D.materials.map(function(m){return '<th>'+esc(m.name||'خامة')+(m.unit?' <span class="sm" style="color:#dbeafe">('+esc(m.unit)+'/م³)</span>':'')+'</th>'}).join('')+'<th>مرجع التصميم</th><th></th></tr>';
+ head=function(){var gh='<tr><th>كود الدرجة</th><th>الوصف</th>'+D.materials.map(function(m){return '<th>'+esc(m.name||'خامة')+(m.unit?' <span class="sm" style="color:#dbeafe">('+esc(m.unit)+'/م٣)</span>':'')+'</th>'}).join('')+'<th>مرجع التصميم</th><th></th></tr>';
  $('gh').innerHTML=gh}
  head();
  $('gt').innerHTML=D.grades.length?D.grades.map(function(g){return '<tr data-id="'+g.id+'"><td>'+inp(g.code,'data-f="code" placeholder="الكود"')+'</td><td>'+inp(g.desc,'data-f="desc"')+'</td>'+D.materials.map(function(m){return '<td>'+inp((g.rates||{})[m.id],'data-r="'+m.id+'" inputmode="decimal"')+'</td>'}).join('')+'<td>'+inp(g.ref,'data-f="ref"')+'</td><td><button class="del" data-delg="'+g.id+'">حذف</button></td></tr>'}).join(''):'<tr><td colspan="'+(D.materials.length+4)+'" class="empty">لسه ما اتضافتش درجات. اضغط "+ درجة / خلطة".</td></tr>';
