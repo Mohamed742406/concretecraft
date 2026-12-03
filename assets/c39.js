@@ -1,14 +1,19 @@
 /* ASTM C39 compressive strength records (behaviour copied from the original by testing) */
 (function(){
 var rows=[];
-var bodies=[].map.call(document.querySelectorAll('[data-section-id="compressive"] button'),function(b){return /إضافة عينة/.test(b.textContent)?b:null}).filter(Boolean);
+var bodies=[].map.call(document.querySelectorAll('[data-section-id="compressive"] button'),function(b){return /إضافة عينة|Add sample/.test(b.textContent)?b:null}).filter(Boolean);
 var sec=document.querySelector('[data-section-id="compressive"]');
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
-function area(r){var d=CC.num(r.dia);return Math.PI/4*d*d;}
+/* C39/C39M-23 7.2: diameter = average of two measurements at right angles at about mid-height. 7.4.1: length = average of three measurements evenly spaced around the circumference. 7.1: no test if any two diameters of one cylinder differ by more than 2 %. Without readings the nominal diameter select / typed length is used. */
+function mv(x){var v=CC.num(x);return isFinite(v)&&v>0?v:NaN;}
+function Dm(r){var a=mv(r.d1),b=mv(r.d2);return isFinite(a)&&isFinite(b)?(a+b)/2:CC.num(r.dia);}
+function Lm(r){var a=mv(r.h1),b=mv(r.h2),c=mv(r.h3);return isFinite(a)&&isFinite(b)&&isFinite(c)?(a+b+c)/3:CC.num(r.len);}
+function dBad(r){var a=mv(r.d1),b=mv(r.d2);return isFinite(a)&&isFinite(b)&&Math.abs(a-b)>0.02*Math.min(a,b);}
+function area(r){var d=Dm(r);return Math.PI/4*d*d;}
 function strength(r){var l=CC.num(r.load);return isFinite(l)&&l>0?l*1000/area(r):NaN;}
 /* C39/C39M-26 9.2: L/D <= 1.75 -> factor 0.98/0.96/0.93/0.87 at L/D 1.75/1.50/1.25/1.00, interpolated. L/D below 1.00 is outside the table: no correction, flagged. Length is optional. */
 var LDT=[[1.00,0.87],[1.25,0.93],[1.50,0.96],[1.75,0.98]];
-function ld(r){var L=CC.num(r.len),D=CC.num(r.dia);return isFinite(L)&&L>0&&D>0?L/D:NaN;}
+function ld(r){var L=Lm(r),D=Dm(r);return isFinite(L)&&L>0&&D>0?L/D:NaN;}
 function corr(r){var x=ld(r);if(!isFinite(x)||x>=1.75)return 1;if(x<1.0)return 1;for(var i=0;i<LDT.length-1;i++){if(x<=LDT[i+1][0]){var a=LDT[i],b=LDT[i+1];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}}return 1;}
 function sv(r){var s=strength(r);return isFinite(s)?s*corr(r):NaN;}
 /* C39/C39M-26 8.3 age tolerance: 24 h +-0.5 h, 3 d +-2 h, 7 d +-6 h, 28 d +-20 h, 90 d +-2 d, other ages +-2.0 % of the specified age. Actual age in hours is optional. */
@@ -27,7 +32,7 @@ function verdict(){var f=fcv();if(!isFinite(f))return null;var t=tests28().filte
  return true;}
 function ldTxt(r){var x=ld(r);if(!isFinite(x))return '—';if(x<1.0)return 'L/D '+x.toFixed(2)+' (below 1.00: no factor)';var f=corr(r);return x>=1.75?'L/D '+x.toFixed(2)+' (no correction)':'L/D '+x.toFixed(2)+' ×'+f.toFixed(3);}
 function ageTxt(r){var c=ageChk(r);if(!c)return '—';var t='±'+(c.tol>=48?(c.tol/24)+' d':(+c.tol.toFixed(1))+' h');return c.ok?'<span class="text-emerald-500">✓ within '+t+'</span>':'<span class="text-destructive">✗ outside '+t+'</span>';}
-function denTxt(r){var w=CC.num(r.wt),L=CC.num(r.len),a=area(r);return isFinite(w)&&w>0&&isFinite(L)&&L>0&&a>0?Math.round(w*1e6/(a*L)).toLocaleString('en-US'):'—';}
+function denTxt(r){var w=CC.num(r.wt),L=Lm(r),a=area(r);return isFinite(w)&&w>0&&isFinite(L)&&L>0&&a>0?Math.round(w*1e6/(a*L)).toLocaleString('en-US'):'—';}
 function rowHtml(r,i){
  var s=sv(r);
  return '<tr class="border-b border-border/30 hover:bg-muted/20" data-i="'+i+'">'+
@@ -49,6 +54,18 @@ function rowHtml(r,i){
  '<td class="py-2 px-2 text-center font-mono text-[10px] text-muted-foreground border-l border-border" data-c="cast">'+(r.cast||'—')+'</td>'+
  '<td class="py-2 px-2 text-center border-l border-border"><button class="p-1 hover:bg-destructive/10 rounded text-destructive/60 hover:text-destructive transition-colors" data-del="1"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button></td></tr>';
 }
+function mHtml(r,i){var th='class="py-1.5 px-2 text-center border-t border-border/40"';
+ function inp(k){return '<td '+th+'><input type="text" inputmode="decimal" dir="ltr" data-k="'+k+'" class="input-engineering w-16 text-center text-xs" placeholder="—" value="'+(r[k]||'')+'"></td>';}
+ return '<tr data-mi="'+i+'"><td '+th+'>'+(r.pour||('#'+(i+1)))+' / '+r.age+'</td>'+inp('d1')+inp('d2')+'<td '+th+' data-m="dm"></td>'+inp('h1')+inp('h2')+inp('h3')+'<td '+th+' data-m="lm"></td><td '+th+' data-m="chk"></td></tr>';}
+function mTxt(r,tr){var a=mv(r.d1),b=mv(r.d2),h=[mv(r.h1),mv(r.h2),mv(r.h3)].filter(isFinite).length;
+ tr.querySelector('[data-m=dm]').textContent=isFinite(a)&&isFinite(b)?((a+b)/2).toFixed(2):'—';
+ tr.querySelector('[data-m=lm]').textContent=h===3?Lm(r).toFixed(2):'—';
+ var c=tr.querySelector('[data-m=chk]');c.innerHTML=dBad(r)?'<span class="text-destructive">✗ القطران يختلفان بأكثر من 2 % (7.1): لا يُختبر</span>':(isFinite(a)&&isFinite(b)?'<span class="text-emerald-500">✓ ضمن 2 % (7.1)</span>':'—');}
+function measHtml(){if(!rows.length)return '';
+ var hd=['العينة / العمر','القطر 1 (mm)','القطر 2 (mm)','متوسط القطر (mm) (7.2)','الطول 1 (mm)','الطول 2 (mm)','الطول 3 (mm)','متوسط الطول (mm) (7.4.1)','فحص القطر (7.1)'];
+ return '<div class="overflow-x-auto rounded-lg border border-border" data-dyn="meas"><p class="text-xs font-bold px-3 py-2">الأبعاد المقاسة (C39/C39M بند 7.2 و7.4.1). تُحسب المساحة وL/D منها عند إدخالها.</p><table class="w-full text-xs border-collapse"><thead><tr class="bg-muted/50 border-b-2 border-border">'+hd.map(function(h){return '<th class="py-2 px-2 text-center font-bold text-foreground">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(mHtml).join('')+'</tbody></table></div>';}
+function mBind(root){[].forEach.call(root.querySelectorAll('tr[data-mi]'),function(tr){var i=+tr.getAttribute('data-mi');mTxt(rows[i],tr);
+ [].forEach.call(tr.querySelectorAll('input[data-k]'),function(inp){inp.addEventListener('input',function(){rows[i][this.getAttribute('data-k')]=this.value;mTxt(rows[i],tr);[].forEach.call(sec.querySelectorAll('tr[data-mi="'+i+'"] input[data-k="'+this.getAttribute('data-k')+'"]'),function(o){if(o!==inp)o.value=inp.value;});upd();saveStore();});});});}
 function stats(){var v=rows.filter(is28).map(sv).filter(isFinite);if(!v.length)return {avg:NaN,min:NaN,n:0};var a=v.reduce(function(x,y){return x+y},0)/v.length;return{avg:a,min:Math.min.apply(null,v),n:v.length};}
 function cards(){if(!rows.length)return '';var st=stats();
  function c(l,v,u,cl,box){return '<div class="rounded-lg p-3 '+box+' text-center"><p class="text-[10px] text-muted-foreground">'+l+'</p><p class="font-mono font-black text-xl '+cl+'">'+v+'</p><p class="text-[9px] text-muted-foreground">'+u+'</p></div>';}
@@ -64,15 +81,15 @@ function chart(){var pts=rows.map(function(r){return{a:CC.num(r.age),s:sv(r)}}).
  return '<div class="recharts-responsive-container" style="width:100%;height:220px" data-dyn="chart"><svg viewBox="0 0 '+W+' '+H+'" width="100%" height="220" style="direction:ltr">'+g+'<path d="'+line+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'+dots+'</svg></div>';}
 function saveStore(){try{CCk.s('cc-c39',JSON.stringify({rows:rows,sets:tests28(),groups:groupsLog(),at:Date.now()}));}catch(e){}}
 function render(){saveStore();
- var firstBtns=[].filter.call(sec.querySelectorAll('button'),function(b){return /إضافة عينة/.test(b.textContent)});
+ var firstBtns=[].filter.call(sec.querySelectorAll('button'),function(b){return /إضافة عينة|Add sample/.test(b.textContent)});
  firstBtns.forEach(function(btn){
   var par=btn.parentNode;
   [].forEach.call(par.querySelectorAll('[data-dyn-wrap]'),function(n){n.remove()});
   if(!rows.length)return;
   var w=document.createElement('div');w.setAttribute('data-dyn-wrap','1');w.style.cssText='display:flex;flex-direction:column;gap:1rem';
   w.innerHTML=logHtml()+cards()+'<div class="glass-card-elevated p-4"><h4 class="text-xs font-bold text-foreground mb-3 flex items-center gap-2"> منحنى تطور المقاومة مع العمر<span class="text-[9px] font-mono text-muted-foreground font-normal">Strength vs Age</span></h4><div data-chartbox>'+chart()+'</div></div>'+
-  '<div class="overflow-x-auto rounded-lg border border-border"><table class="w-full text-xs border-collapse"><thead><tr class="bg-muted/50 border-b-2 border-border">'+['التاريخ','رقم الصبة / العينة','العمر (يوم)','القطر (mm)','الحمل (kN)','الطول L (mm)','L/D (جدول 9.2)','العمر الفعلي (ساعة)','تفاوت العمر (8.3)','المساحة mm²',"f'c (MPa)",'نمط الكسر (Fig. 2)','عيوب / ملاحظات (10.1.9)','الوزن (g)','الكثافة (kg/m³)','تاريخ الصب',''].map(function(h){return '<th class="py-2.5 px-2 text-center font-bold text-foreground">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(rowHtml).join('')+'</tbody></table></div>';
-  par.insertBefore(w,btn);
+  '<div class="overflow-x-auto rounded-lg border border-border"><table class="w-full text-xs border-collapse"><thead><tr class="bg-muted/50 border-b-2 border-border">'+['التاريخ','رقم الصبة / العينة','العمر (يوم)','القطر (mm)','الحمل (kN)','الطول L (mm)','L/D (جدول 9.2)','العمر الفعلي (ساعة)','تفاوت العمر (8.3)','المساحة mm²',"f'c (MPa)",'نمط الكسر (Fig. 2)','عيوب / ملاحظات (10.1.9)','الوزن (g)','الكثافة (kg/m³)','تاريخ الصب',''].map(function(h){return '<th class="py-2.5 px-2 text-center font-bold text-foreground">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(rowHtml).join('')+'</tbody></table></div>'+measHtml();
+  par.insertBefore(w,btn);mBind(w);
   [].forEach.call(w.querySelectorAll('tbody tr[data-i]'),function(tr){
    var i=+tr.getAttribute('data-i');var ins=tr.querySelectorAll('input'),sels=tr.querySelectorAll('select');
    ins[0].addEventListener('input',function(){rows[i].date=this.value;sync();});
@@ -95,6 +112,7 @@ function sync(){saveStore();/* mirror the typed values into the other copy of th
  [].forEach.call(ts,function(t){[].forEach.call(t.querySelectorAll('tbody tr[data-i]'),function(tr,i){var r=rows[i];if(!r)return;var ins=tr.querySelectorAll('input'),sels=tr.querySelectorAll('select');ins[0].value=r.date;ins[1].value=r.pour||'';ins[2].value=r.age;ins[3].value=r.load;ins[4].value=r.len||'';ins[5].value=r.hrs||'';ins[6].value=r.note;ins[7].value=r.wt||'';sels[0].value=r.dia;sels[1].value=r.mode;});});
 }
 function upd(){
+ [].forEach.call(sec.querySelectorAll('tr[data-mi]'),function(tr){var r=rows[+tr.getAttribute('data-mi')];if(r)mTxt(r,tr);});
  [].forEach.call(sec.querySelectorAll('table'),function(t){[].forEach.call(t.querySelectorAll('tbody tr[data-i]'),function(tr,i){var r=rows[i];if(!r)return;var s=sv(r);tr.querySelector('[data-c=area]').textContent=Math.round(area(r)).toLocaleString('en-US');tr.querySelector('[data-c=ld]').textContent=ldTxt(r);tr.querySelector('[data-c=den]').textContent=denTxt(r);tr.querySelector('[data-c=age]').innerHTML=ageTxt(r);var c=tr.querySelector('[data-c=str]');c.textContent=isFinite(s)?s.toFixed(1):'—';c.className='py-2 px-2 text-center font-mono font-bold text-base border-l border-border '+(isFinite(s)?cls(s,r):'text-muted-foreground');});});
  [].forEach.call(sec.querySelectorAll('[data-dyn-wrap]'),function(w){var c=w.querySelector('[data-dyn=cards]');var nc=document.createElement('div');nc.innerHTML=cards();if(c&&nc.firstChild)c.replaceWith(nc.firstChild);var lg=w.querySelector('[data-dyn=log]');if(lg){var nl=document.createElement('div');nl.innerHTML=logHtml();if(nl.firstChild)lg.replaceWith(nl.firstChild);}var cb=w.querySelector('[data-chartbox]');if(cb)cb.innerHTML=chart();});
  badge();
@@ -106,13 +124,13 @@ function badge(){
  var v=verdict();var b=document.createElement('span');b.setAttribute('data-badge','1');
  var c=v===null?'bg-muted/40 text-muted-foreground border-border':(v?'bg-emerald-500/10 text-emerald-500 border-emerald-500/25':'bg-destructive/10 text-destructive border-destructive/25');
  b.className='text-[9px] font-bold px-2 py-0.5 rounded-full border '+c;
- b.textContent=rows.filter(is28).length+' عينة (28 يوم) — '+(v===null?'لم يُقيَّم (يلزم ثلاثة اختبارات متتالية، كل اختبار أسطوانتان أو أكثر)':(v?'✓ مطابق':'✗ غير مطابق'));host.appendChild(b);
+ var EN=false;try{EN=CCk.g('concretecraft-lang')==='en'}catch(e){}b.textContent=EN?rows.filter(is28).length+' samples (28 days) — '+(v===null?'not evaluated (needs three consecutive tests, each of two or more cylinders)':(v?'✓ compliant':'✗ non-compliant')):rows.filter(is28).length+' عينة (28 يوم) — '+(v===null?'لم يُقيَّم (يلزم ثلاثة اختبارات متتالية، كل اختبار أسطوانتان أو أكثر)':(v?'✓ مطابق':'✗ غير مطابق'));host.appendChild(b);
 }
 function addRow(){
  var last=rows[rows.length-1];
  rows.push({date:today(),pour:'',age:'28',dia:last?last.dia:'150',load:'',len:'',hrs:'',mode:'',note:'',wt:''});render();
 }
-[].forEach.call(sec.querySelectorAll('button'),function(b){if(/إضافة عينة/.test(b.textContent))b.addEventListener('click',addRow);});
+[].forEach.call(sec.querySelectorAll('button'),function(b){if(/إضافة عينة|Add sample/.test(b.textContent))b.addEventListener('click',addRow);});
 /* group of cylinders: one serial number, test ages set per group (default 7 and 28, half the cylinders at each age) */
 function addDays(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
 /* sample log: one entry per serial, with required ages and crushing dates (cast date + age); done = load entered */
@@ -133,7 +151,7 @@ function addGroup(bar){
  var cast=bar.querySelector('[data-g=cast]').value||today();
  ages.forEach(function(a){for(var j=0;j<k;j++)rows.push({cast:cast,date:addDays(cast,+a),pour:ser,age:a,dia:last?last.dia:'150',load:'',len:'',hrs:'',mode:'',note:'',wt:''});});
  bar.querySelector('[data-g=ser]').value='';render();}
-[].forEach.call(sec.querySelectorAll('button'),function(b){if(!/إضافة عينة/.test(b.textContent))return;
+[].forEach.call(sec.querySelectorAll('button'),function(b){if(!/إضافة عينة|Add sample/.test(b.textContent))return;
  var bar=document.createElement('div');bar.setAttribute('data-cc-skip','1');bar.className="glass-card p-3 mb-3 cc-noprint";
  bar.innerHTML='<div class="text-[10px] text-muted-foreground mb-2">مجموعة اسطوانات برقم تسلسلي واحد: نصف الاسطوانات يُكسر عند كل عمر (الافتراضي 7 و28 يوم، ويمكن للعميل تغييرها) <span class="font-mono">Group with one serial number, ages editable</span></div><div class="flex flex-wrap items-end gap-3">'+
  '<label class="text-[10px] text-muted-foreground">الرقم التسلسلي<br><input data-cc-skip="1" data-g="ser" type="text" dir="ltr" class="input-engineering text-xs text-center w-24 font-mono" placeholder="تلقائي"></label>'+

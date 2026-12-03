@@ -1,7 +1,7 @@
 /* BS EN 12390-3:2019 compressive strength of cubes. Cube area = designated size squared (clause 8, EN 12390-1 sizes 100/150/200/250/300 mm); f = F/Ac expressed to the nearest 0,1 MPa (clause 8); loading 0,6 +-0,2 MPa/s (7.2). Adapted from the C39 page. */
 (function(){
 var rows=[];
-var bodies=[].map.call(document.querySelectorAll('[data-section-id="compressive"] button'),function(b){return /إضافة عينة/.test(b.textContent)?b:null}).filter(Boolean);
+var bodies=[].map.call(document.querySelectorAll('[data-section-id="compressive"] button'),function(b){return /إضافة عينة|Add sample/.test(b.textContent)?b:null}).filter(Boolean);
 var sec=document.querySelector('[data-section-id="compressive"]');
 function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function area(r){var d=CC.num(r.dia);return d*d;}
@@ -55,7 +55,7 @@ function chart(){var pts=rows.map(function(r){return{a:CC.num(r.age),s:sv(r)}}).
  return '<div class="recharts-responsive-container" style="width:100%;height:220px" data-dyn="chart"><svg viewBox="0 0 '+W+' '+H+'" width="100%" height="220" style="direction:ltr">'+g+'<path d="'+line+'" fill="none" stroke="#f59e0b" stroke-width="2"/>'+dots+'</svg></div>';}
 function saveStore(){try{CCk.s('cc-cubes',JSON.stringify({rows:rows,sets:tests28(),groups:groupsLog(),at:Date.now()}));}catch(e){}}
 function render(){saveStore();
- var firstBtns=[].filter.call(sec.querySelectorAll('button'),function(b){return /إضافة عينة/.test(b.textContent)});
+ var firstBtns=[].filter.call(sec.querySelectorAll('button'),function(b){return /إضافة عينة|Add sample/.test(b.textContent)});
  firstBtns.forEach(function(btn){
   var par=btn.parentNode;
   [].forEach.call(par.querySelectorAll('[data-dyn-wrap]'),function(n){n.remove()});
@@ -93,7 +93,7 @@ function addRow(){
  var last=rows[rows.length-1];
  rows.push({date:today(),pour:'',age:'28',dia:last?last.dia:'150',load:'',mode:'',note:'',wt:''});render();
 }
-[].forEach.call(sec.querySelectorAll('button'),function(b){if(/إضافة عينة/.test(b.textContent))b.addEventListener('click',addRow);});
+[].forEach.call(sec.querySelectorAll('button'),function(b){if(/إضافة عينة|Add sample/.test(b.textContent))b.addEventListener('click',addRow);});
 /* group of cylinders: one serial number, test ages set per group (default 7 and 28, half the cylinders at each age) */
 function addDays(d,n){var x=new Date(d+'T12:00:00');x.setDate(x.getDate()+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');}
 /* sample log: one entry per serial, with required ages and crushing dates (cast date + age); done = load entered */
@@ -114,7 +114,7 @@ function addGroup(bar){
  var cast=bar.querySelector('[data-g=cast]').value||today();
  ages.forEach(function(a){for(var j=0;j<k;j++)rows.push({cast:cast,date:addDays(cast,+a),pour:ser,age:a,dia:last?last.dia:'150',load:'',mode:'',note:'',wt:''});});
  bar.querySelector('[data-g=ser]').value='';render();}
-[].forEach.call(sec.querySelectorAll('button'),function(b){if(!/إضافة عينة/.test(b.textContent))return;
+[].forEach.call(sec.querySelectorAll('button'),function(b){if(!/إضافة عينة|Add sample/.test(b.textContent))return;
  var bar=document.createElement('div');bar.setAttribute('data-cc-skip','1');bar.className="glass-card p-3 mb-3 cc-noprint";
  bar.innerHTML='<div class="text-[10px] text-muted-foreground mb-2">مجموعة مكعبات برقم تسلسلي واحد: نصف المكعبات يُكسر عند كل عمر (الافتراضي 7 و28 يوم، ويمكن للعميل تغييرها) <span class="font-mono">Group with one serial number, ages editable</span></div><div class="flex flex-wrap items-end gap-3">'+
  '<label class="text-[10px] text-muted-foreground">الرقم التسلسلي<br><input data-cc-skip="1" data-g="ser" type="text" dir="ltr" class="input-engineering text-xs text-center w-24 font-mono" placeholder="تلقائي"></label>'+
