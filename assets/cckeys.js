@@ -12,6 +12,18 @@ window.CCk={seg:seg,own:own,n:n,
  g:function(k){try{return LS.getItem(n(k))}catch(e){return null}},
  s:function(k,v){LS.setItem(n(k),v)},
  d:function(k){LS.removeItem(n(k))}};
+/* repo renamed materials-lab -> concretecraft (same origin): copy (never move) the old per-path keys once, after a frozen backup */
+if(seg==='concretecraft'){try{
+ if(!LS.getItem('cc-concretecraft-legacy-ml-done')){
+  var OLD='cc-materials-lab-',ob={},oc=0;
+  for(var j=0;j<LS.length;j++){var ok=LS.key(j);if(ok&&ok.indexOf(OLD)===0&&ok.indexOf('backup-before')<0){ob[ok]=LS.getItem(ok);oc++}}
+  if(oc){
+   try{LS.setItem('cc-concretecraft-backup-before-rename',JSON.stringify({at:new Date().toISOString(),keys:ob}))}catch(e){}
+   for(var ok2 in ob){var nk='cc-concretecraft-'+ok2.slice(OLD.length);if(LS.getItem(nk)==null)LS.setItem(nk,ob[ok2])}
+  }
+  LS.setItem('cc-concretecraft-legacy-ml-done','1');
+ }
+}catch(e){}}
 /* one-time migration: copy (never move) the old shared keys into this deployment's namespace,
    after writing a frozen full backup. Old keys stay in place so the other deployment can still migrate from them. */
 if(seg){try{
