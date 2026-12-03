@@ -1,20 +1,21 @@
-/* Statistics tab core. Sources: ACI 214R-11 (4-1..4-6, Tables 4.1, 5.1, 5.2, 5.3, 5.4), ACI 301M-20 1.7.6.1, ACI 318-19 26.12.3.1 */
+/* Statistics tab core. Source: ECP 203-2025 Chapter 8 (clauses 8-8, 8-9, 8-13; Tables 8-3 to 8-7) and Chapter 2 Table 2-30 (required average strength). */
 (function(g){
-var D2={2:1.128,3:1.693,4:2.059}; /* Table 4.1 */
-var Z={0.52:30,0.67:25,0.84:20,1.00:15.9,1.04:15,1.28:10,1.65:5,1.96:2.5,2.00:2.3,2.33:1,2.58:0.5,3.00:0.13}; /* Table 5.4: z -> % below */
+var D={2:1.128,3:1.693,4:2.059,5:2.326,6:2.534}; /* Table 8-4 (n=2 only after a drop, footnote) */
 function mean(a){return a.reduce(function(x,y){return x+y},0)/a.length}
-function sd(a){var m=mean(a),s=0;a.forEach(function(x){s+=(x-m)*(x-m)});return Math.sqrt(s/(a.length-1))} /* 4-2 */
-function cov(a){return sd(a)/mean(a)*100} /* 4-4 */
-function pooled(sets){var n=0,s=0;sets.forEach(function(a){var k=a.length-1;n+=k;s+=k*Math.pow(sd(a),2)});return Math.sqrt(s/n)} /* 4-3 */
-function modFactor(n){return n>=30?1.00:n>=25?1.03:n>=20?1.08:n>=15?1.16:null} /* Table 5.1 */
-function fcrNoData(fc){return fc<21?fc+7:fc<=35?fc+8.3:1.1*fc+5} /* 301M-20, MPa */
-/* Table 5.3 equations. mode "V" (coefficient of variation, %) or "s" (std dev). crit: 1,2,3,4. k: 3.5 MPa (crit 3) or 0.90 (crit 4). n for crit 2 */
-function fcrReq(fc,crit,z,x,mode,n,k){var v=mode==="V"?x/100:null,t=mode==="V"?v:x;
- if(mode==="V"){ if(crit==1)return fc/(1-z*v); if(crit==2)return fc/(1-z*v/Math.sqrt(n)); if(crit==3)return (fc-k)/(1-z*v); return k*fc/(1-z*v);}
- if(crit==1)return fc+z*x; if(crit==2)return fc+z*x/Math.sqrt(n); if(crit==3)return (fc-k)+z*x; return k*fc+z*x;}
-function accept(fc,tests){ /* 301M 1.7.6.1 / 318-19 26.12.3.1: tests = strength-test averages, in order */
- var lim=fc<=35?fc-3.5:0.9*fc,avgFail=[],lowFail=[];
- tests.forEach(function(t,i){if(t<lim)lowFail.push(i);if(i>=2&&mean(tests.slice(i-2,i+1))<fc)avgFail.push(i)});
- return{minIndividual:lim,ok:!avgFail.length&&!lowFail.length&&tests.length>=3,avgFail:avgFail,lowFail:lowFail}}
-g.CCSTAT={mean:mean,sd:sd,cov:cov,pooled:pooled,modFactor:modFactor,fcrNoData:fcrNoData,fcrReq:fcrReq,accept:accept,d2:D2};
+function sd(a){var m=mean(a),s=0;a.forEach(function(x){s+=(x-m)*(x-m)});return Math.sqrt(s/(a.length-1))} /* n-1 */
+function cov(a){return sd(a)/mean(a)*100}
+var T83=[8,11,14,17],T85=[3.5,4.5,6.0,7.5],T86=[7.5,10.0,12.5,15.0];
+function grade(v,lim){for(var i=0;i<lim.length;i++)if(v<lim[i])return i;return 4}
+/* clause 8-8: each test result is the mean of at least 3 cubes of one batch. */
+function accept(fcu,tests){var lowFail=[],avgFail=[],below=0;
+ tests.forEach(function(t,i){if(t<0.9*fcu)lowFail.push(i);if(t<fcu)below++;if(i>=2&&mean(tests.slice(i-2,i+1))<fcu)avgFail.push(i)});
+ var share=tests.length?below/tests.length*100:0;
+ return{lowFail:lowFail,avgFail:avgFail,below:below,share:share,okA:!lowFail.length&&share<=5,okB:!avgFail.length&&tests.length>=3,ok:!lowFail.length&&share<=5&&!avgFail.length&&tests.length>=3}}
+/* clause 8-9-2 within batch: groups of >=3 cubes, drop cubes more than 20% from the group mean. */
+function within(groups){var Rs=[],ds=[],means=[],dropped=0;
+ groups.forEach(function(a){if(a.length<3)return;var m=mean(a),k=a.filter(function(v){return Math.abs(v-m)<=0.20*m});dropped+=a.length-k.length;if(k.length<2||!D[k.length])return;
+  Rs.push(Math.max.apply(null,k)-Math.min.apply(null,k));ds.push(D[k.length]);means.push(mean(k))});
+ if(!Rs.length)return null;
+ var s1=mean(Rs.map(function(r,i){return r/ds[i]})),xb=mean(means);return{n:Rs.length,s1:s1,V1:s1/xb*100,dropped:dropped,means:means}}
+g.CCSTAT={mean:mean,sd:sd,cov:cov,accept:accept,within:within,grade:grade,T83:T83,T85:T85,T86:T86,D:D};
 })(typeof window!=="undefined"?window:module.exports);
