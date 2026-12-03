@@ -32,7 +32,7 @@ function verdict(){var f=fcv();if(!isFinite(f))return null;var t=tests28().filte
  return true;}
 function ldTxt(r){var x=ld(r);if(!isFinite(x))return '—';if(x<1.0)return 'L/D '+x.toFixed(2)+' (below 1.00: no factor)';var f=corr(r);return x>=1.75?'L/D '+x.toFixed(2)+' (no correction)':'L/D '+x.toFixed(2)+' ×'+f.toFixed(3);}
 function ageTxt(r){var c=ageChk(r);if(!c)return '—';var t='±'+(c.tol>=48?(c.tol/24)+' d':(+c.tol.toFixed(1))+' h');return c.ok?'<span class="text-emerald-500">✓ within '+t+'</span>':'<span class="text-destructive">✗ outside '+t+'</span>';}
-function denTxt(r){var w=CC.num(r.wt),L=Lm(r),a=area(r);return isFinite(w)&&w>0&&isFinite(L)&&L>0&&a>0?Math.round(w*1e6/(a*L)).toLocaleString('en-US'):'—';}
+function denTxt(r){var w=CC.num(r.wt),L=Lm(r),a=area(r);return isFinite(w)&&w>0&&isFinite(L)&&L>0&&a>0?(Math.round(w*1e6/(a*L)/10)*10).toLocaleString('en-US'):'—';}
 function rowHtml(r,i){
  var s=sv(r);
  return '<tr class="border-b border-border/30 hover:bg-muted/20" data-i="'+i+'">'+
@@ -56,16 +56,16 @@ function rowHtml(r,i){
 }
 function mHtml(r,i){var th='class="py-1.5 px-2 text-center border-t border-border/40"';
  function inp(k){return '<td '+th+'><input type="text" inputmode="decimal" dir="ltr" data-k="'+k+'" class="input-engineering w-16 text-center text-xs" placeholder="—" value="'+(r[k]||'')+'"></td>';}
- return '<tr data-mi="'+i+'"><td '+th+'>'+(r.pour||('#'+(i+1)))+' / '+r.age+'</td>'+inp('d1')+inp('d2')+'<td '+th+' data-m="dm"></td>'+inp('h1')+inp('h2')+inp('h3')+'<td '+th+' data-m="lm"></td><td '+th+' data-m="chk"></td></tr>';}
+ return '<tr data-mi="'+i+'"><td '+th+'>'+(r.pour||('#'+(i+1)))+' / '+r.age+'</td>'+inp('d1')+inp('d2')+'<td '+th+' data-m="dm"></td>'+inp('h1')+inp('h2')+inp('h3')+'<td '+th+' data-m="lm"></td>'+inp('wt')+'<td '+th+' data-m="den"></td><td '+th+' data-m="chk"></td></tr>';}
 function mTxt(r,tr){var a=mv(r.d1),b=mv(r.d2),h=[mv(r.h1),mv(r.h2),mv(r.h3)].filter(isFinite).length;
  tr.querySelector('[data-m=dm]').textContent=isFinite(a)&&isFinite(b)?((a+b)/2).toFixed(2):'—';
- tr.querySelector('[data-m=lm]').textContent=h===3?Lm(r).toFixed(2):'—';
+ tr.querySelector('[data-m=lm]').textContent=h===3?Lm(r).toFixed(2):'—';tr.querySelector('[data-m=den]').textContent=denTxt(r);
  var c=tr.querySelector('[data-m=chk]');c.innerHTML=dBad(r)?'<span class="text-destructive">✗ القطران يختلفان بأكثر من 2 % (7.1): لا يُختبر</span>':(isFinite(a)&&isFinite(b)?'<span class="text-emerald-500">✓ ضمن 2 % (7.1)</span>':'—');}
 function measHtml(){if(!rows.length)return '';
- var hd=['العينة / العمر','القطر 1 (mm)','القطر 2 (mm)','متوسط القطر (mm) (7.2)','الطول 1 (mm)','الطول 2 (mm)','الطول 3 (mm)','متوسط الطول (mm) (7.4.1)','فحص القطر (7.1)'];
+ var hd=['العينة / العمر','القطر 1 (mm)','القطر 2 (mm)','متوسط القطر (mm) (7.2)','الطول 1 (mm)','الطول 2 (mm)','الطول 3 (mm)','متوسط الطول (mm) (7.4.1)','الوزن (g)','الكثافة (kg/m³) (9.3)','فحص القطر (7.1)'];
  return '<div class="overflow-x-auto rounded-lg border border-border" data-dyn="meas"><p class="text-xs font-bold px-3 py-2">الأبعاد المقاسة (C39/C39M بند 7.2 و7.4.1). تُحسب المساحة وL/D منها عند إدخالها.</p><table class="w-full text-xs border-collapse"><thead><tr class="bg-muted/50 border-b-2 border-border">'+hd.map(function(h){return '<th class="py-2 px-2 text-center font-bold text-foreground">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(mHtml).join('')+'</tbody></table></div>';}
 function mBind(root){[].forEach.call(root.querySelectorAll('tr[data-mi]'),function(tr){var i=+tr.getAttribute('data-mi');mTxt(rows[i],tr);
- [].forEach.call(tr.querySelectorAll('input[data-k]'),function(inp){inp.addEventListener('input',function(){rows[i][this.getAttribute('data-k')]=this.value;mTxt(rows[i],tr);[].forEach.call(sec.querySelectorAll('tr[data-mi="'+i+'"] input[data-k="'+this.getAttribute('data-k')+'"]'),function(o){if(o!==inp)o.value=inp.value;});upd();saveStore();});});});}
+ [].forEach.call(tr.querySelectorAll('input[data-k]'),function(inp){inp.addEventListener('input',function(){rows[i][this.getAttribute('data-k')]=this.value;mTxt(rows[i],tr);[].forEach.call(sec.querySelectorAll('tr[data-mi="'+i+'"] input[data-k="'+this.getAttribute('data-k')+'"]'),function(o){if(o!==inp)o.value=inp.value;});if(this.getAttribute('data-k')==='wt'){[].forEach.call(sec.querySelectorAll('tr[data-i="'+i+'"]'),function(mt){var q=mt.querySelectorAll('input');if(q[7])q[7].value=rows[i].wt||'';});}upd();saveStore();});});});}
 function stats(){var v=rows.filter(is28).map(sv).filter(isFinite);if(!v.length)return {avg:NaN,min:NaN,n:0};var a=v.reduce(function(x,y){return x+y},0)/v.length;return{avg:a,min:Math.min.apply(null,v),n:v.length};}
 function cards(){if(!rows.length)return '';var st=stats();
  function c(l,v,u,cl,box){return '<div class="rounded-lg p-3 '+box+' text-center"><p class="text-[10px] text-muted-foreground">'+l+'</p><p class="font-mono font-black text-xl '+cl+'">'+v+'</p><p class="text-[9px] text-muted-foreground">'+u+'</p></div>';}
@@ -112,7 +112,7 @@ function sync(){saveStore();/* mirror the typed values into the other copy of th
  [].forEach.call(ts,function(t){[].forEach.call(t.querySelectorAll('tbody tr[data-i]'),function(tr,i){var r=rows[i];if(!r)return;var ins=tr.querySelectorAll('input'),sels=tr.querySelectorAll('select');ins[0].value=r.date;ins[1].value=r.pour||'';ins[2].value=r.age;ins[3].value=r.load;ins[4].value=r.len||'';ins[5].value=r.hrs||'';ins[6].value=r.note;ins[7].value=r.wt||'';sels[0].value=r.dia;sels[1].value=r.mode;});});
 }
 function upd(){
- [].forEach.call(sec.querySelectorAll('tr[data-mi]'),function(tr){var r=rows[+tr.getAttribute('data-mi')];if(r)mTxt(r,tr);});
+ [].forEach.call(sec.querySelectorAll('tr[data-mi]'),function(tr){var r=rows[+tr.getAttribute('data-mi')];if(r){mTxt(r,tr);var w=tr.querySelector('input[data-k=wt]');if(w&&document.activeElement!==w)w.value=r.wt||'';}});
  [].forEach.call(sec.querySelectorAll('table'),function(t){[].forEach.call(t.querySelectorAll('tbody tr[data-i]'),function(tr,i){var r=rows[i];if(!r)return;var s=sv(r);tr.querySelector('[data-c=area]').textContent=Math.round(area(r)).toLocaleString('en-US');tr.querySelector('[data-c=ld]').textContent=ldTxt(r);tr.querySelector('[data-c=den]').textContent=denTxt(r);tr.querySelector('[data-c=age]').innerHTML=ageTxt(r);var c=tr.querySelector('[data-c=str]');c.textContent=isFinite(s)?s.toFixed(1):'—';c.className='py-2 px-2 text-center font-mono font-bold text-base border-l border-border '+(isFinite(s)?cls(s,r):'text-muted-foreground');});});
  [].forEach.call(sec.querySelectorAll('[data-dyn-wrap]'),function(w){var c=w.querySelector('[data-dyn=cards]');var nc=document.createElement('div');nc.innerHTML=cards();if(c&&nc.firstChild)c.replaceWith(nc.firstChild);var lg=w.querySelector('[data-dyn=log]');if(lg){var nl=document.createElement('div');nl.innerHTML=logHtml();if(nl.firstChild)lg.replaceWith(nl.firstChild);}var cb=w.querySelector('[data-chartbox]');if(cb)cb.innerHTML=chart();});
  badge();
