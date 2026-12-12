@@ -1,0 +1,772 @@
+{
+  "schemaVersion": 1,
+  "catalogStatus": "preview_pending_tds_verification",
+  "products": [
+    {
+      "id": "hyperplast-pc155",
+      "name": "Hyperplast PC155",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 2,
+      "productType": "ملدن فائق عالي المدى (بولي كربوكسيليك)",
+      "useDisplay": "خرسانة عالية المقاومة والأداء، خرسانة سريعة الانسياب، عناصر كثيفة التسليح، مسبقة الصب، خرسانة ذاتية الدمك",
+      "reportedReferences": "EN 934-2: T3.1 و T11.1 · ASTM C494 Type F و G حسب الجرعة",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "F",
+        "G"
+      ],
+      "astmC494TypeDependsOnDose": true,
+      "dosage": {
+        "min": 0.5,
+        "max": 3,
+        "inputUnit": "litre",
+        "referenceBasis": "cementitious_kg",
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.5 – 3.0 لتر لكل 100 كجم مواد أسمنتية"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "hyperplast-pc178",
+      "name": "Hyperplast PC178",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 3,
+      "productType": "ملدن فائق (بولي كربوكسيليك)",
+      "useDisplay": "خرسانة عالية المقاومة والأداء، سريعة الانسياب، خرسانة كتلية وخوازيق",
+      "reportedReferences": "ASTM C494 Type A و F · BS EN 934-2",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "A",
+        "F"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.5,
+        "max": 3,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.5 – 3.0 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "hyperplast-pc275",
+      "name": "Hyperplast PC275",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 4,
+      "productType": "ملدن فائق (بولي كربوكسيليك)",
+      "useDisplay": "خرسانة عالية المقاومة، عناصر كثيفة التسليح، نفاذية قليلة",
+      "reportedReferences": "ASTM C494 Type G",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "G"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.5,
+        "max": 2.5,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.5 – 2.5 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "hyperplast-pc313m",
+      "name": "Hyperplast PC313M",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 5,
+      "productType": "ملدن عالي المدى مع احتفاظ بالقابلية للتشغيل",
+      "useDisplay": "خرسانة عالية المقاومة، ضخ وخوازيق، احتفاظ بالهبوط لوقت أطول",
+      "reportedReferences": "ASTM C494 Type G",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "G"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.4,
+        "max": 2.2,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.40 – 2.20 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": {
+        "reportedEffect": "workability_retention",
+        "basis": "product_sheet",
+        "autoApply": false
+      },
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "hyperplast-pc317",
+      "name": "Hyperplast PC317",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 6,
+      "productType": "ملدن فائق (بولي كربوكسيليك)",
+      "useDisplay": "خرسانة عالية المقاومة، سريعة الانسياب، خرسانة كتلية",
+      "reportedReferences": "ASTM C494 Type G · BS EN 934-2",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "G"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.5,
+        "max": 2.5,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.5 – 2.5 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "hyperplast-pc318",
+      "name": "Hyperplast PC318",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 7,
+      "productType": "ملدن عالي المدى مع احتفاظ بالقابلية للتشغيل",
+      "useDisplay": "خرسانة عالية المقاومة، ضخ، احتفاظ بالهبوط",
+      "reportedReferences": "ASTM C494 Type G · EN 934-2 Table 11.1",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "G"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.4,
+        "max": 2.5,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.40 – 2.50 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": {
+        "reportedEffect": "workability_retention",
+        "basis": "product_sheet",
+        "autoApply": false
+      },
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "flocrete-rpc7",
+      "name": "Flocrete RPC7",
+      "group": "mix",
+      "category": "مؤخرات الشك",
+      "workbookRow": 8,
+      "productType": "مؤخر شك وملدن مية",
+      "useDisplay": "صب الخرسانة في الجو الحار، والاحتفاظ بقابلية التشغيل مع تأخير الشك، وتحسين التماسك.",
+      "reportedReferences": "ASTM C494 Type B و D · BS 5075 Part 1 · ASTM C1017 Type II",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "B",
+        "D"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.2,
+        "max": 1.2,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.2 – 1.2 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": {
+        "reportedEffect": "retarding",
+        "basis": "product_sheet",
+        "autoApply": false
+      },
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "flocrete-rpc15",
+      "name": "Flocrete RPC15",
+      "group": "mix",
+      "category": "مؤخرات الشك",
+      "workbookRow": 9,
+      "productType": "مؤخر شك وملدن مية",
+      "useDisplay": "الجو الحار، خرسانة محتاجة وقت شك أطول، توفير أسمنت",
+      "reportedReferences": "ASTM C494 Type B و D",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "B",
+        "D"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.2,
+        "max": 1.2,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.20 – 1.20 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": {
+        "reportedEffect": "retarding",
+        "basis": "product_sheet",
+        "autoApply": false
+      },
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "flocrete-rpc20",
+      "name": "Flocrete RPC20",
+      "group": "mix",
+      "category": "مؤخرات الشك",
+      "workbookRow": 10,
+      "productType": "مؤخر شك وملدن مية",
+      "useDisplay": "صب الخرسانة في الجو الحار والخلطات اللي بتحتاج وقت شك أطول.",
+      "reportedReferences": "ASTM C494 Type B و D",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "B",
+        "D"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.2,
+        "max": 1.2,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.20 – 1.20 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": {
+        "reportedEffect": "retarding",
+        "basis": "product_sheet",
+        "autoApply": false
+      },
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "flocrete-rpc25",
+      "name": "Flocrete RPC25",
+      "group": "mix",
+      "category": "مؤخرات الشك",
+      "workbookRow": 11,
+      "productType": "مؤخر شك وملدن مية عالي الأداء",
+      "useDisplay": "الجو الحار، خرسانة عالية الجودة، توفير أسمنت",
+      "reportedReferences": "ASTM C494 Type B و D",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "B",
+        "D"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.2,
+        "max": 1.2,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.20 – 1.20 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": {
+        "reportedEffect": "retarding",
+        "basis": "product_sheet",
+        "autoApply": false
+      },
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "flocrete-w66",
+      "name": "Flocrete W66",
+      "group": "special",
+      "category": "عزل مائي",
+      "workbookRow": 12,
+      "productType": "عزل مائي داخلي سائل (سطح طارد)",
+      "useDisplay": "خرسانة قليلة النفاذية، منشآت حابسة للمية، أساسات",
+      "reportedReferences": "BS 5075",
+      "engineRoute": "specialized_only",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 1,
+        "max": 3,
+        "inputUnit": "litre",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "1.0 – 3.0 لتر لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "flocrete-wp-crystal",
+      "name": "Flocrete WP Crystal",
+      "group": "special",
+      "category": "عزل مائي",
+      "workbookRow": 13,
+      "productType": "عزل بلوري بودرة",
+      "useDisplay": "خزانات، صرف، محطات مية، أساسات، مسابح، أنفاق، جسور",
+      "reportedReferences": "EN 934-2",
+      "engineRoute": "specialized_only",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 0.8,
+        "max": 2,
+        "inputUnit": "kg",
+        "referenceBasis": null,
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.8 – 2 كجم لكل 100 كجم"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "conplast-crystalline",
+      "name": "Conplast Crystalline",
+      "group": "special",
+      "category": "عزل مائي",
+      "workbookRow": 14,
+      "productType": "عزل بلوري بودرة (مادة فعالة تتفاعل مع مية الخرسانة)",
+      "useDisplay": "خزانات مية، أنفاق، حوائط ساندة، بلاطات كباري، مسابح، وحدات مسبقة الصب",
+      "reportedReferences": "اختبارات IS 516 · IS 3085 · ASTM C1260 · C1202 · AASHTO T277 · DIN 1048 · BS EN 12390-8 · ACI 212.3R-2010",
+      "engineRoute": "specialized_only",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 0.8,
+        "max": 0.8,
+        "inputUnit": "mass_percent",
+        "referenceBasis": "cementitious_kg",
+        "referenceAmount": null,
+        "minKgPerM3": null,
+        "display": "0.8% من وزن المواد الأسمنتية"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "mci-2005",
+      "name": "MCI-2005",
+      "group": "special",
+      "category": "حماية التسليح",
+      "workbookRow": 15,
+      "productType": "مانع صدأ حديد التسليح (مهاجر)",
+      "useDisplay": "حماية حديد التسليح من الكلوريد والكربنة في الخرسانة والملاط",
+      "reportedReferences": "ASTM C1582 · ASTM G180 · EN 934-1:2008 · ANSI/NSF 61",
+      "engineRoute": "specialized_only",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 0.6,
+        "max": 0.6,
+        "inputUnit": "litre",
+        "referenceBasis": "concrete_m3",
+        "referenceAmount": null,
+        "minKgPerM3": null,
+        "display": "0.6 لتر/م³ — جرعة ثابتة ومستقلة عن نسبة الكلوريد"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": {
+        "reportedEffect": "retarding",
+        "basis": "product_sheet",
+        "autoApply": false,
+        "reportedDeltaMinutes": {
+          "initial": 135,
+          "final": 115
+        }
+      },
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "masterlife-300d",
+      "name": "MasterLife 300D",
+      "group": "special",
+      "category": "عزل مائي",
+      "workbookRow": 16,
+      "productType": "عزل بلوري شعري بودرة",
+      "useDisplay": "خرسانة المنشآت الحابسة للمياه.",
+      "reportedReferences": "",
+      "engineRoute": "specialized_only",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 2,
+        "max": 2,
+        "inputUnit": "mass_percent",
+        "referenceBasis": "cement_kg",
+        "referenceAmount": null,
+        "minKgPerM3": 7.1,
+        "display": "2% من وزن الأسمنت، بحد أدنى 7.1 كجم/م³"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "donfiber-pp-m",
+      "name": "DonFiber PP-M",
+      "group": "special",
+      "category": "ألياف",
+      "workbookRow": 17,
+      "productType": "ألياف بولي بروبلين مونوفيلامنت",
+      "useDisplay": "التحكم في شروخ الانكماش اللدن، بلاطات، خرسانة مرشوشة، أرضيات",
+      "reportedReferences": "ASTM C1116 Type III · EN 14889 Part II Type 1A",
+      "engineRoute": "specialized_only",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 0.6,
+        "max": 0.9,
+        "inputUnit": "kg",
+        "referenceBasis": "concrete_m3",
+        "referenceAmount": null,
+        "minKgPerM3": null,
+        "display": "0.6 – 0.9 كجم/م³"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "donpigment",
+      "name": "DonPigment",
+      "group": "special",
+      "category": "أصباغ",
+      "workbookRow": 18,
+      "productType": "بجمنت أكسيد حديد بودرة",
+      "useDisplay": "تلوين الخرسانة والملاط (أحمر/أسود/أصفر وغيرها)",
+      "reportedReferences": "اختبارات ISO 787",
+      "engineRoute": "specialized_only",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 2,
+        "max": 5,
+        "inputUnit": "mass_percent",
+        "referenceBasis": "cement_kg",
+        "referenceAmount": null,
+        "minKgPerM3": null,
+        "display": "2 – 5% من وزن الأسمنت"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "cempatch-se",
+      "name": "Cempatch SE",
+      "group": "special",
+      "category": "ترميم",
+      "workbookRow": 19,
+      "productType": "مونة ترميم جاهزة مقواة بالألياف (مش إضافة خلطة)",
+      "useDisplay": "ترميم الخرسانة الإنشائية الرأسية والأسقف، سماكة 10 مم وأكثر",
+      "reportedReferences": "EN 1504-3 (Clause 5.5) · ASTM C109 · C307 · C348",
+      "engineRoute": "specialized_only",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 4.5,
+        "max": 4.5,
+        "inputUnit": "litre",
+        "referenceBasis": "mortar_powder_kg",
+        "referenceAmount": 25,
+        "minKgPerM3": null,
+        "display": "4.5 لتر مياه خلط لكل 25 كجم من المونة"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "proset-af-ultra",
+      "name": "Proset AF Ultra",
+      "group": "special",
+      "category": "خرسانة مرشوشة",
+      "workbookRow": 20,
+      "productType": "مسرع شك قلوي-فري للخرسانة المرشوشة",
+      "useDisplay": "الأنفاق والتعدين، الخرسانة المرشوشة بالطريقة المبللة",
+      "reportedReferences": "ASTM C1141 Type I و II Grade 9",
+      "engineRoute": "specialized_only",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 3,
+        "max": 10,
+        "inputUnit": "kg",
+        "referenceBasis": "cementitious_kg",
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "3.0 – 10.0 كجم لكل 100 كجم مواد أسمنتية"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": {
+        "reportedEffect": "accelerating",
+        "basis": "product_sheet",
+        "autoApply": false,
+        "reportedSettingMinutesAtDose": {
+          "initialMax": 3,
+          "finalMax": 6,
+          "dosePct": 8
+        },
+        "context": "wet_mix_shotcrete"
+      },
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "sedrete-gnnplus",
+      "name": "Sedrete GNNplus",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 21,
+      "productType": "ملدن فائق عالي المدى (نفثالين سلفونيت)",
+      "useDisplay": "خرسانة عالية السيولة، كباري، صرف، خرسانة مسبقة الإجهاد، صب في الجو الحار",
+      "reportedReferences": "ASTM C494 Type G و F",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "G",
+        "F"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.6,
+        "max": 3.5,
+        "inputUnit": "litre",
+        "referenceBasis": "cement_kg",
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.6 – 3.5 لتر لكل 100 كجم أسمنت"
+      },
+      "densityKgL": null,
+      "waterReduction": {
+        "kind": "tds_upper_claim",
+        "upToPct": 35,
+        "autoApply": false
+      },
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "sedrete-gl-1",
+      "name": "Sedrete GL-1",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 22,
+      "productType": "ملدن فائق عالي المدى",
+      "useDisplay": "خرسانة عالية السيولة والانسيابية، عناصر كثيفة التسليح",
+      "reportedReferences": "ASTM C494 Type G",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "G"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.6,
+        "max": 2.5,
+        "inputUnit": "litre",
+        "referenceBasis": "cement_kg",
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.6 – 2.5 لتر لكل 100 كجم أسمنت"
+      },
+      "densityKgL": null,
+      "waterReduction": {
+        "kind": "tds_upper_claim",
+        "upToPct": 25,
+        "autoApply": false
+      },
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "sedrete-gnn-2",
+      "name": "Sedrete GNN-2",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 23,
+      "productType": "ملدن فائق (نفثالين سلفونيت)",
+      "useDisplay": "خرسانة عالية السيولة، كباري، صرف، مسبقة الإجهاد، صب في الجو الحار",
+      "reportedReferences": "ASTM C494 Types G و F",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "G",
+        "F"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.6,
+        "max": 3.8,
+        "inputUnit": "litre",
+        "referenceBasis": "cement_kg",
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.6 – 3.8 لتر لكل 100 كجم أسمنت"
+      },
+      "densityKgL": null,
+      "waterReduction": {
+        "kind": "tds_upper_claim",
+        "upToPct": 40,
+        "autoApply": false
+      },
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "sedrete-fs-3",
+      "name": "Sedrete Fs-3",
+      "group": "mix",
+      "category": "ملدنات فائقة",
+      "workbookRow": 24,
+      "productType": "ملدن فائق عالي المدى",
+      "useDisplay": "خرسانة عالية المرونة والقابلية للتشغيل، بلاطات وأساسات وحوائط وأعمدة وكباري",
+      "reportedReferences": "ASTM C494 Type F · BS 5075 Part 3",
+      "engineRoute": "ordinary_concrete_admixture",
+      "astmC494Types": [
+        "F"
+      ],
+      "astmC494TypeDependsOnDose": false,
+      "dosage": {
+        "min": 0.6,
+        "max": 4,
+        "inputUnit": "litre",
+        "referenceBasis": "cement_kg",
+        "referenceAmount": 100,
+        "minKgPerM3": null,
+        "display": "0.6 – 4.0 لتر لكل 100 كجم أسمنت"
+      },
+      "densityKgL": null,
+      "waterReduction": null,
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    },
+    {
+      "id": "sedrete-silica-l",
+      "name": "Sedrete Silica-L",
+      "group": "mix",
+      "category": "مواد أسمنتية تكميلية",
+      "workbookRow": 25,
+      "productType": "ميكرو سيليكا سائلة (سلاري)",
+      "useDisplay": "بديل لبودرة السيليكا فوم، للخرسانة عالية المقاومة والديمومة والأعمال البحرية.",
+      "reportedReferences": "ASTM C1240",
+      "engineRoute": "supplementary_cementitious_material",
+      "astmC494Types": [],
+      "astmC494TypeDependsOnDose": null,
+      "dosage": {
+        "min": 5,
+        "max": 20,
+        "inputUnit": "mass_percent",
+        "referenceBasis": "cement_kg",
+        "referenceAmount": null,
+        "minKgPerM3": null,
+        "display": "5 – 20% من وزن الأسمنت لكل م³"
+      },
+      "densityKgL": null,
+      "waterReduction": {
+        "kind": "slurry_water_content_needs_check",
+        "solidsPctAsReported": 54.23,
+        "autoApply": false
+      },
+      "settingEffect": null,
+      "computationEnabled": false,
+      "verification": "workbook_only_pending_original_tds",
+      "tdsPath": null
+    }
+  ]
+}

@@ -4,7 +4,7 @@ var PAGE=(location.pathname.split('/').pop()||'index.html');
 var G=[
 {t:'الرئيسية',i:[['لوحة التحكم','index.html']]},
 {t:'الاختبارات',i:[['الركام','index.html#t-agg'],['الخرسانة','index.html#t-conc'],['كل الاختبارات','index.html#tests']]},
-{t:'تصميم الخلطات',i:[['تصميم ACI','mix.html'],['تصميم BS','bs.html'],['تصميم الخلطة الاقتصادي','mixengine.html'],['معايرة الخلطة','mixcalib.html']]},
+{t:'تصميم الخلطات',i:[['تصميم ACI','mix.html'],['تصميم BS','bs.html'],['تصميم الخلطة الاقتصادي','mixengine.html'],['معايرة الخلطة','mixcalib.html']] .concat((PAGE==='index.html'||PAGE==='admixtures.html')?[['الإضافات','admixtures.html']]:[])},
 {t:'المحطة',i:[['الخلطات والمعدلات','station.html'],['الوارد','inward.html'],['التسليمات والإنتاج','deliveries.html'],['الرصيد والتنبيهات','balance.html'],['الهالك والتكلفة والطاقة','waste.html'],['مكعبات المحطة','stcubes.html'],['المزامنة والأدوار','sync.html']]},
 {t:'العملاء والتقارير',i:[['سجل العملاء','clients.html'],['تقارير المحطة','reports.html'],['الإحصاء وقبول المقاومة','stats.html']]},
 {t:'الإعدادات',i:[['بيانات المعمل والختم والنشر','#panel'],['النسخ الاحتياطي','index.html#backup']]}];
