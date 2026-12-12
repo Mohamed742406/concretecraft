@@ -32,6 +32,25 @@ td{padding:6px;border-bottom:1px solid var(--line);vertical-align:top}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .pill{background:#e2e8f0;color:#334155;border-radius:999px;padding:2px 9px;font-size:11px}
 tr.win td{background:#f0fdf4;font-weight:700}
+
+/* Keep the market cell compact, and stack just this catalog on narrow phones. */
+#prods .prod-country{width:1%;white-space:nowrap;text-align:center}
+#prods tbody tr td:first-child{font-weight:750;unicode-bidi:isolate}
+#prods th{color:#334155}html.dark #prods th{color:#e2e8f0}
+@media(max-width:640px){
+ #prods{display:block;width:100%;text-align:start}
+ #prods thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ #prods tbody{display:grid;gap:8px}
+ #prods tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:9px;padding:8px;border:1px solid #526277;border-radius:8px}
+ #prods tbody td{grid-column:1/-1;display:block;width:auto;min-width:0;padding:4px 0;border:0;overflow-wrap:anywhere}
+ #prods tbody td:first-child{grid-row:1;grid-column:1;align-self:start;text-align:start;font-size:13px}
+ #prods tbody td.prod-country{grid-row:1;grid-column:2;width:auto;justify-self:end;font-size:12px;font-weight:800}
+ #prods tbody td.prod-country:not(:empty)::before{content:'البلد: ';font-weight:500}
+ #prods tbody td:nth-child(6){grid-column:1}
+ #prods tbody td:nth-child(6)::before{content:'سعر الوحدة (إدخال)';display:block;font-size:11px}
+ #prods tbody td:nth-child(7){grid-column:2;align-self:end}
+ #prods tbody td:nth-child(7) a{display:inline-flex;align-items:center;min-height:44px}
+}
 </style></head>
 <body>
   <div id="root"><div role="region" aria-label="Notifications (F8)" tabindex="-1" style="pointer-events: none;"><ol tabindex="-1" class="fixed top-0 z-[100] flex max-h-screen w-full flex-col-reverse p-4 sm:bottom-0 sm:right-0 sm:top-auto sm:flex-col md:max-w-[420px]"></ol></div><section aria-label="Notifications alt+T" tabindex="-1" aria-live="polite" aria-relevant="additions text" aria-atomic="false"></section><button class="fixed top-4 left-4 z-50 p-2.5 rounded-full glass-card-elevated
@@ -108,7 +127,7 @@ tr.win td{background:#f0fdf4;font-weight:700}
 <div class="card" id="sec2">
   <h2>3) المنتجات المتاحة وأسعارها</h2>
   <div class="sub">كل منتج وجرعته ومطابقته من الداتا شيت، واللينك جنبه. <b>خانات السعر فاضية — التكلفة بتتحسب بعد ما تحط أسعارك.</b> الداتا شيتات مفيش فيها نسبة توفير مية ولا معامل كفاءة مقاومة، فالمحرك بياخد تخفيض الماء من جدول ACI 211.1-22 5.3.3.1 ص 15 حسب نوع ASTM، والمقاومة على إجمالي المواد الأسمنتية.</div>
-  <div class="tw"><table id="prods"><thead><tr><th>المنتج</th><th>النوع</th><th>الجرعة من الداتا شيت</th><th>ASTM</th><th>الشركة / البلد</th><th>سعر الوحدة (إدخال)</th><th>اللينك</th></tr></thead><tbody></tbody></table></div>
+  <div class="tw"><table id="prods"><thead><tr><th>المنتج</th><th>النوع</th><th>الجرعة من الداتا شيت</th><th>ASTM</th><th scope="col" class="prod-country">البلد</th><th>سعر الوحدة (إدخال)</th><th>اللينك</th></tr></thead><tbody></tbody></table></div>
   <div class="grid c4" style="margin-top:10px">
     <div><label>أقصى إحلال مسموح % (مواصفة المشروع)</label><input id="pmax" inputmode="decimal" placeholder="من المواصفة"></div>
     <div><label>معامل الكفاءة k (من خلطاتك)</label><input id="kfac" inputmode="decimal" placeholder="0 = بدون رصيد"></div>
@@ -216,18 +235,18 @@ function inputs(){
  return {fc:fc,fcr:fcrpsi,exp:e,fm:fm,cs:cs};
 }
 var CAT=[
- {id:'plastiment100',n:'Sika Plastiment-100',t:'ملدن عادي WRA',cls:'wra',dose:[0.2,1.0],basis:'%cm',astm:'ASTM C494 Type A',co:'Sika السعودية',link:'https://gcc.sika.com/dms/getdocument.get/c2ea2a11-5d5b-4993-8b55-b8f2c033a830/sika_plastiment_-100.pdf'},
- {id:'plastimentR',n:'Sika Plastiment-R',t:'ملدن عادي WRA',cls:'wra',dose:[0.2,0.8],basis:'%cm',astm:'ASTM C494 Type D',co:'Sika مصر',link:'https://egy.sika.com/dms/getdocument.get/586a45a5-fc95-3b1b-9760-4e3cc0861399/plastiment%20-R.pdf'},
- {id:'vcgl3189',n:'Sika ViscoCrete GL 3189 SA',t:'ملدن فائق HRWRA',cls:'hrwra',dose:[0.4,2.1],basis:'L100',astm:'ASTM C494 Type F&G',co:'Sika السعودية',link:'https://gcc.sika.com/dms/getdocument.get/a8353b97-5460-46b3-a6f9-5650efd046c7_gcc/pds-sika-viscocretegl3189sa.pdf'},
- {id:'vcsky3888',n:'Sika ViscoCrete SKY 3888',t:'ملدن فائق HRWRA',cls:'hrwra',dose:[0.5,4.0],basis:'L100',astm:'ASTM C494 Type G',co:'Sika مصر',link:'https://egy.sika.com/dms/getdocument.get/f8b806e6-0d99-4389-8973-0f5c07924c5a/sika-viscocrete-sky3888.pdf'},
- {id:'sikament850',n:'Sikament-850 SA',t:'ملدن فائق (نفثالين)',cls:'hrwra',dose:[0.5,2.5],basis:'%cm',astm:'ASTM C494 Type A/F/G',co:'Sika السعودية',link:'https://gcc.sika.com/dms/getdocument.get/85bd2e0f-b929-4e9d-872d-17a003d1bc6b_gcc/pds-sikament-850sa.pdf'},
- {id:'proash',n:'Proash',t:'رماد متطاير Class F',cls:'fa',dose:[5,20],basis:'%cm',astm:'ASTM C618',co:'Prokem مصر',link:'https://www.prokemsc.com/_files/ugd/7be0ea_eb93a0382cc84bf08417d2dd639df1a2.pdf'},
- {id:'sikafa',n:'Sika Fly Ash',t:'رماد متطاير',cls:'fa',dose:[25,35],basis:'%cm',astm:'لا يذكر',co:'Sika مصر',link:'https://egy.sika.com/content/dam/dms/eg01/e/Sika%20Fly%20Ash.pdf'},
- {id:'greenblast',n:'GreenBlast S100',t:'خبث أرضي GGBFS',cls:'sl',dose:[20,70],basis:'%cm',astm:'ASTM C989',co:'IGreen السعودية',link:'https://igreen.sa/Data_Sheet/Green_Blast_S100/Green_Blast_S100.pdf'},
- {id:'sikafume100',n:'SikaFume SF 100',t:'غبار سيليكا',cls:'sf',dose:[5,15],basis:'%cm',astm:'ASTM C1240',co:'Sika السعودية',link:'https://gcc.sika.com/dms/getdocument.get/478bcd1f-680f-495a-adec-b004b4d29d9b_gcc/pds-sikafume-sf-100.pdf'},
- {id:'xms920',n:'X-Mix MS920D',t:'غبار سيليكا',cls:'sf',dose:[5,12],basis:'%cm',astm:'ASTM C1240',co:'NCC مصر',link:'https://api.ncc.com.eg/uploads/products/MS-920-D-1777627271155-uqrkstycgef.pdf'},
- {id:'sikafumehr',n:'Sika Fume HR',t:'غبار سيليكا',cls:'sf',dose:[2,10],basis:'%cm',astm:'لا يذكر',co:'Sika مصر',link:'https://egy.sika.com/dam/dms/eg01/e/Sika%20Fume%20HR.pdf'},
- {id:'mk828',n:'MasterLife MK 828',t:'ميتاكاولين',cls:'sf',dose:[5,15],basis:'%cm',astm:'ASTM C618 Class N',co:'Master Builders',link:'https://assets.ctfassets.net/ctspkgm1yw3s/5weOo8jdnfhVAY6h0wNOek/1a93997919db3974c75e50187f3f409e/MasterLife_MK_828_Data_Sheet.pdf'}
+ {id:'plastiment100',n:'Sika Plastiment-100',t:'ملدن عادي WRA',cls:'wra',dose:[0.2,1.0],basis:'%cm',astm:'ASTM C494 Type A',country:'السعودية',link:'https://gcc.sika.com/dms/getdocument.get/c2ea2a11-5d5b-4993-8b55-b8f2c033a830/sika_plastiment_-100.pdf'},
+ {id:'plastimentR',n:'Sika Plastiment-R',t:'ملدن عادي WRA',cls:'wra',dose:[0.2,0.8],basis:'%cm',astm:'ASTM C494 Type D',country:'مصر',link:'https://egy.sika.com/dms/getdocument.get/586a45a5-fc95-3b1b-9760-4e3cc0861399/plastiment%20-R.pdf'},
+ {id:'vcgl3189',n:'Sika ViscoCrete GL 3189 SA',t:'ملدن فائق HRWRA',cls:'hrwra',dose:[0.4,2.1],basis:'L100',astm:'ASTM C494 Type F&G',country:'السعودية',link:'https://gcc.sika.com/dms/getdocument.get/a8353b97-5460-46b3-a6f9-5650efd046c7_gcc/pds-sika-viscocretegl3189sa.pdf'},
+ {id:'vcsky3888',n:'Sika ViscoCrete SKY 3888',t:'ملدن فائق HRWRA',cls:'hrwra',dose:[0.5,4.0],basis:'L100',astm:'ASTM C494 Type G',country:'مصر',link:'https://egy.sika.com/dms/getdocument.get/f8b806e6-0d99-4389-8973-0f5c07924c5a/sika-viscocrete-sky3888.pdf'},
+ {id:'sikament850',n:'Sikament-850 SA',t:'ملدن فائق (نفثالين)',cls:'hrwra',dose:[0.5,2.5],basis:'%cm',astm:'ASTM C494 Type A/F/G',country:'السعودية',link:'https://gcc.sika.com/dms/getdocument.get/85bd2e0f-b929-4e9d-872d-17a003d1bc6b_gcc/pds-sikament-850sa.pdf'},
+ {id:'proash',n:'Proash',t:'رماد متطاير Class F',cls:'fa',dose:[5,20],basis:'%cm',astm:'ASTM C618',country:'مصر',link:'https://www.prokemsc.com/_files/ugd/7be0ea_eb93a0382cc84bf08417d2dd639df1a2.pdf'},
+ {id:'sikafa',n:'Sika Fly Ash',t:'رماد متطاير',cls:'fa',dose:[25,35],basis:'%cm',astm:'لا يذكر',country:'مصر',link:'https://egy.sika.com/content/dam/dms/eg01/e/Sika%20Fly%20Ash.pdf'},
+ {id:'greenblast',n:'GreenBlast S100',t:'خبث أرضي GGBFS',cls:'sl',dose:[20,70],basis:'%cm',astm:'ASTM C989',country:'السعودية',link:'https://igreen.sa/Data_Sheet/Green_Blast_S100/Green_Blast_S100.pdf'},
+ {id:'sikafume100',n:'SikaFume SF 100',t:'غبار سيليكا',cls:'sf',dose:[5,15],basis:'%cm',astm:'ASTM C1240',country:'السعودية',link:'https://gcc.sika.com/dms/getdocument.get/478bcd1f-680f-495a-adec-b004b4d29d9b_gcc/pds-sikafume-sf-100.pdf'},
+ {id:'xms920',n:'X-Mix MS920D',t:'غبار سيليكا',cls:'sf',dose:[5,12],basis:'%cm',astm:'ASTM C1240',country:'مصر',link:'https://api.ncc.com.eg/uploads/products/MS-920-D-1777627271155-uqrkstycgef.pdf'},
+ {id:'sikafumehr',n:'Sika Fume HR',t:'غبار سيليكا',cls:'sf',dose:[2,10],basis:'%cm',astm:'لا يذكر',country:'مصر',link:'https://egy.sika.com/dam/dms/eg01/e/Sika%20Fume%20HR.pdf'},
+ {id:'mk828',n:'MasterLife MK 828',t:'ميتاكاولين',cls:'sf',dose:[5,15],basis:'%cm',astm:'ASTM C618 Class N',country:null,link:'https://assets.ctfassets.net/ctspkgm1yw3s/5weOo8jdnfhVAY6h0wNOek/1a93997919db3974c75e50187f3f409e/MasterLife_MK_828_Data_Sheet.pdf'}
 ];
 var PRICE={};
 function buildProds(){
@@ -235,8 +254,8 @@ function buildProds(){
  tb.innerHTML=CAT.map(function(c){
   var def='';
   PRICE[c.id]=NaN;
-  var dose=c.dose[0]+'–'+c.dose[1]+(c.basis==='%cm'?'% من وزن المواد الأسمنتية':' لتر/100 كجم مواد أسمنتية');
-  return '<tr><td>'+c.n+'</td><td>'+c.t+'</td><td>'+dose+'</td><td>'+c.astm+'</td><td>'+c.co+'</td>'
+  var dose='<bdi dir="ltr">'+c.dose[0]+'–'+c.dose[1]+(c.basis==='%cm'?'%</bdi> من وزن المواد الأسمنتية':'</bdi> لتر/100 كجم مواد أسمنتية');
+  return '<tr><td>'+c.n+'</td><td>'+c.t+'</td><td>'+dose+'</td><td>'+c.astm+'</td><td class="prod-country">'+(c.country||'')+'</td>'
   +'<td><input data-price="'+c.id+'" inputmode="decimal" placeholder="—" style="min-width:80px"></td>'
   +'<td><a href="'+c.link+'" target="_blank" style="font-size:11px">داتا شيت</a></td></tr>';
  }).join('');
@@ -260,7 +279,7 @@ function engine(){
  var scmC=[{id:'none',n:'بدون إضافة معدنية',cls:'none',p:0}];
  CAT.filter(function(c){return ['fa','sl','sf'].indexOf(c.cls)>=0}).forEach(function(c){
   var hi=isNaN(pmax)?c.dose[1]:Math.min(c.dose[1],pmax); if(document.getElementById('exp').value==='F3'&&F3CAP[c.cls]!=null)hi=Math.min(hi,F3CAP[c.cls]);
-  for(var p2=Math.max(5,c.dose[0]);p2<=hi;p2+=5){scmC.push({id:c.id,n:c.n,cls:c.cls,p:p2,dose:c.dose,astm:c.astm,co:c.co,link:c.link})}
+  for(var p2=Math.max(5,c.dose[0]);p2<=hi;p2+=5){scmC.push({id:c.id,n:c.n,cls:c.cls,p:p2,dose:c.dose,astm:c.astm,link:c.link})}
  });
  var rows=[],base=null;
  admC.forEach(function(a){
@@ -296,7 +315,7 @@ function engine(){
   ['w/cm',f(win.wcm,2),'الأقل بين شرط المقاومة وشرط التعرض','ACI 211.1-22 §4.7.1 ص 8 + جدول 5.3.4 ص 16'+(I.exp[0]!=null?' + جدول 4.7.3a/b ص 8–9':'')],
   ['الماء',W(win.w),'جدول الماء حسب الهبوط والمقاس، بعد خصم تخفيض الملدن',win.a.src],
   ['الملدن',win.a.n,win.a.cls==='none'?'مفيش ملدن: الماء عالي':'تخفيض الماء من جدول ACI حسب نوع ASTM للمنتج (مفيش نسبة في الداتا شيت)','ACI 211.1-22 جدول 5.3.3.1 ص 15'],
-  ['الإضافة المعدنية',win.s.p>0?(win.s.n+' '+win.s.p+'%'):'بدون','جرعة المنتج من الداتا شيت + حد المواصفة',win.s.p>0?(win.s.astm+' — '+win.s.co+' (داتا شيت)'):'—'],
+  ['الإضافة المعدنية',win.s.p>0?(win.s.n+' '+win.s.p+'%'):'بدون','جرعة المنتج من الداتا شيت + حد المواصفة',win.s.p>0?(win.s.astm+' (داتا شيت)'):'—'],
   ['الأسمنت',W(win.cement),'المواد الأسمنتية المكافئة ناقص رصيد المعدنية بمعامل k','حساب (ACI 211.1-22 §9.4 ص 26 لمعامل الكفاءة)'],
   ['التكلفة',isNaN(win.cost)?'محتاجة أسعار':'مقدرة','أسعارك × الجرعات من الداتا شيت','حساب']
  ];
