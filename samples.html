@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark" style="color-scheme: dark;"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>سجل العينات | ConcreteCraft</title>
+  <script src="assets/cckeys.js"></script><script src="assets/skin.js"></script>
+  <link rel="stylesheet" href="assets/app.css"><link rel="stylesheet" href="assets/print-fix.css">
+  <style>
+    body{margin:0;background:#1a2230;color:#e2e8f0;font-family:Cairo,system-ui,sans-serif}
+    .cc-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#202a3a;border-bottom:1px solid #334155;padding:10px 16px}
+    .cc-hdr b{font-size:15px}.cc-hdr small{color:#94a3b8;font-size:11px;display:block}
+    .cc-hdr a{color:#93c5fd;text-decoration:none;font:700 12.5px Cairo,system-ui;border:1px solid #3b82f6;border-radius:8px;padding:6px 12px}
+    .cc-hdr nav{display:flex;gap:6px;flex-wrap:wrap}
+    #sr-root{max-width:1120px;margin:0 auto;padding:16px}
+  </style>
+  <style>
+    /* CC_HDR_M */
+    @media(max-width:640px){
+      .cc-hdr{flex-direction:column;align-items:stretch;gap:8px;padding:10px 12px}
+      .cc-hdr nav{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:100%}
+      .cc-hdr nav a,.cc-hdr nav button{text-align:center;padding:7px 2px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      #ccLangBtn{order:-1}
+    }
+  </style>
+</head>
+<body>
+<div class="cc-hdr">
+  <div><b>سجل العينات</b><small>ConcreteCraft — Sample Register</small></div>
+  <nav>
+    <a href="index.html">لوحة التحكم</a>
+    <a href="clients.html">سجل العملاء</a>
+    <a href="c39.html">اختبار C39</a>
+  </nav>
+</div>
+<div id="sr-root"></div>
+<script src="assets/samples.js"></script>
+<script src="assets/langbtn.js"></script>
+<script>
+/* CC_MOVE_LANG */
+window.addEventListener('load',function(){setTimeout(function(){
+  var b=document.getElementById('ccLangBtn'),nav=document.querySelector('.cc-hdr nav');
+  if(b&&nav){b.removeAttribute('style');b.style.cssText='background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;padding:6px 10px;font:700 12px Cairo,system-ui;cursor:pointer';nav.appendChild(b);}
+},60);});
+</script>
+
+</body></html>
