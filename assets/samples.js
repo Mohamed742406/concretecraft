@@ -101,6 +101,13 @@
     el.dispatchEvent(new Event('input', { bubbles: true }));
     el.dispatchEvent(new Event('change', { bubbles: true }));
   }
+  function syncSampleNumber(code) {
+    if (!code) return;
+    var inputs = document.querySelectorAll('input[placeholder="رقم العينة"],input[placeholder="Sample No."]');
+    Array.prototype.forEach.call(inputs, function (el) {
+      if (el.value !== code) put(el, code);
+    });
+  }
   function snapshot(pg) {
     var k = kindOf(pg);
     if (k === 'raw') {
@@ -545,7 +552,15 @@
     injectCss();
     if ($('sr-root')) { renderPage(); return; }
     strip();
-    if (curId()) { var s0 = byId(curId()); if (s0 && s0.f && s0.f[PG()]) { _loading = true; applySnap(PG(), s0.f[PG()].s); _loading = false; } }
+    if (curId()) {
+      var s0 = byId(curId());
+      if (s0) {
+        _loading = true;
+        if (s0.f && s0.f[PG()]) applySnap(PG(), s0.f[PG()].s);
+        syncSampleNumber(s0.code);
+        _loading = false;
+      }
+    }
     _dirty = false; stripRefresh();
     var t;
     document.addEventListener('input', function (e) {

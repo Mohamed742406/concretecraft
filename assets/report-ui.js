@@ -51,6 +51,6 @@ window.CC_report=function(opts){opts=opts||{};var tx=T[L()],style=ls('cc-style',
     if(style==='labform'&&window.CCLab&&!opts.build){var pe=$('rlf');if(pe&&!pe.firstChild)window.CCLab.panel(pe,draw);window.CCLab.build(ctx,done)}else if(opts.build)opts.build(style,ctx,done);else{var data=CCLive.extract();CCLive.render(style,data,ctx,done)}}
   $('rn').onchange=function(){lw('cc-hideno',$('rn').checked?'0':'1');draw()};
   $('rc').onclick=function(){d.remove()};$('rqd').onclick=function(){if(window.CCVer)CCVer.exportQr(cur,qs)};$('rqs').onclick=function(){if(window.CCVer)CCVer.panel()};
-  $('rp').onclick=function(){if(window.CCVer&&cur&&cur.rec&&!cur.rec.pub){CCVer.publish(cur).then(qs,function(e){var q=d.querySelector('#rq');if(q)q.textContent='QR: فشل النشر ('+(e&&e.message||e)+'). '+CCVer.statusText(cur)})}var w=$('rf').contentWindow;w.focus();var old=document.title;try{w.document.title=(opts.name||PAGE)+(ageSel?'_'+ageSel+'d':'')+'_'+style}catch(e){}w.print()};
+  $('rp').onclick=function(){if(window.CCVer&&cur&&cur.rec&&!cur.rec.pub){CCVer.publish(cur).then(qs,function(e){var q=d.querySelector('#rq');if(q)q.textContent='QR: فشل النشر ('+(e&&e.message||e)+'). '+CCVer.statusText(cur)})}var w=$('rf').contentWindow;w.focus();var old=document.title;try{var si=document.querySelector('input[placeholder="رقم العينة"],input[placeholder="Sample No."]'),sn=si&&si.value?('_'+si.value.trim().replace(/[\\/:*?"<>|]+/g,'_')):'';w.document.title=(opts.name||PAGE)+sn+(ageSel?'_'+ageSel+'d':'')+'_'+style}catch(e){}w.print()};
   btns();sigs();rlb();draw();};
 })();
