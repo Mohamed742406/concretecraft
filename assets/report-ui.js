@@ -14,8 +14,8 @@ window.CC_report=function(opts){opts=opts||{};var tx=T[L()],style=ls('cc-style',
   var old=document.getElementById('cc-rep-dlg');if(old)old.remove();
   var d=document.createElement('div');d.id='cc-rep-dlg';d.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;font-family:Cairo,Arial,sans-serif';
   var key='cc-rem-'+(opts.key||PAGE);
-  d.innerHTML='<div style="background:#fff;color:#111;border-radius:12px;width:min(1100px,96vw);height:92vh;display:grid;grid-template-columns:300px 1fr;overflow:hidden;direction:ltr">'
-   +'<div style="padding:14px;overflow:auto;border-right:1px solid #ddd;font-size:13px"><div style="font-weight:800;font-size:16px;margin-bottom:8px">'+tx.title+'</div>'
+  d.innerHTML='<div class="cc-rep-box">'
+   +'<div id="rp-panel" class="cc-rep-panel"><div style="font-weight:800;font-size:16px;margin-bottom:8px">'+tx.title+'</div>'
    +'<div id=ra style="margin:6px 0"></div>'
    +(opts.langs?'<div style="font-weight:700;margin:6px 0">لغة التقرير / Report language</div><div id=rl style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>':'')
    +'<div style="font-weight:700;margin:6px 0">'+tx.style+'</div><div id=rs style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div><div id=rlf></div>'
@@ -25,8 +25,32 @@ window.CC_report=function(opts){opts=opts||{};var tx=T[L()],style=ls('cc-style',
    +'<button id=rqd type=button style="width:100%;margin-top:10px;background:#0f766e;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700;cursor:pointer">⬇ تحميل الكيو ار كصورة (PNG)</button>'
    +'<div style="margin-top:6px;display:flex;gap:6px;align-items:flex-start"><div id=rq data-cc-skip style="flex:1;font-size:12px;color:#444;font-weight:700"></div><button id=rqs type=button title="QR settings" style="background:#eee;border:0;border-radius:6px;padding:3px 8px;cursor:pointer;font-size:15px">⚙</button></div>'
    +'<div style="display:flex;gap:8px;margin-top:12px"><button id=rp style="flex:1;background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px;font-weight:700;cursor:pointer">'+tx.print+'</button><button id=rc style="background:#eee;border:0;border-radius:8px;padding:9px 12px;cursor:pointer">'+tx.close+'</button></div></div>'
-   +'<iframe id=rf style="width:100%;height:100%;border:0;background:#e8ecf0"></iframe></div>';
+   +'<div class="cc-rep-main"><button type="button" id="rp-tgl" class="cc-rep-tgl">☰ الإعدادات</button><iframe id=rf class="cc-rep-frame"></iframe></div></div>';
   document.body.appendChild(d);var $=function(i){return d.querySelector('#'+i)};
+  if(!document.getElementById('cc-rep-css')){
+    var st=document.createElement('style');st.id='cc-rep-css';
+    st.textContent='#cc-rep-dlg .cc-rep-box{position:relative;background:#fff;color:#111;border-radius:12px;width:min(1360px,97vw);height:92vh;display:grid;grid-template-columns:320px minmax(0,1fr);overflow:hidden;direction:ltr}'
+     +'#cc-rep-dlg .cc-rep-panel{padding:14px;overflow:auto;border-right:1px solid #ddd;font-size:13px;min-width:0}'
+     +'#cc-rep-dlg .cc-rep-main{position:relative;display:flex;flex-direction:column;min-width:0;background:#e8ecf0}'
+     +'#cc-rep-dlg .cc-rep-frame{width:100%;flex:1 1 auto;min-height:0;border:0;background:#e8ecf0;display:block}'
+     +'#cc-rep-dlg .cc-rep-tgl{display:none;position:absolute;top:8px;left:8px;z-index:5;background:#2563eb;color:#fff;border:0;border-radius:8px;padding:7px 11px;font:800 12.5px Cairo,system-ui;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}'
+     +'@media(max-width:820px){#cc-rep-dlg .cc-rep-box{grid-template-columns:minmax(0,1fr);width:100vw;height:100vh;border-radius:0}'
+     +'#cc-rep-dlg .cc-rep-panel{display:none;position:absolute;inset:0;z-index:6;background:#fff;border:0}'
+     +'#cc-rep-dlg.panel-open .cc-rep-panel{display:block}'
+     +'#cc-rep-dlg .cc-rep-tgl{display:block}}';
+    document.head.appendChild(st);
+  }
+  function fitFrame(){
+    var f=$('rf'),doc=f&&f.contentDocument;if(!doc)return;
+    var pgs=doc.querySelectorAll('.page');
+    if(!pgs.length){setTimeout(fitFrame,140);return}
+    var pw=pgs[0].offsetWidth||794,avail=Math.max(240,f.clientWidth-16),k=Math.min(1,avail/pw);
+    for(var i=0;i<pgs.length;i++){pgs[i].style.zoom=k}
+    setTimeout(function(){try{f.style.height=Math.max(300,doc.documentElement.scrollHeight+18)+'px'}catch(e){}},40);
+  }
+  function resetZoom(){var f=$('rf'),doc=f&&f.contentDocument;if(!doc)return;var pgs=doc.querySelectorAll('.page');for(var i=0;i<pgs.length;i++){pgs[i].style.zoom=1}}
+  window.CCREP_FIT=fitFrame;
+
   $('rr').value=ls(key,'');
   function btns(){$('rs').innerHTML=STY.map(function(s){return '<button data-s="'+s[0]+'" style="padding:8px;border-radius:8px;border:2px solid '+(s[0]===style?'#2563eb':'#ccc')+';background:'+(s[0]===style?'#eff6ff':'#fff')+';font-weight:700;cursor:pointer">'+s[1]+'</button>'}).join('');
     [].forEach.call($('rs').querySelectorAll('button'),function(b){b.onclick=function(){style=b.dataset.s;lw('cc-style',style);btns();draw()}})}
@@ -48,9 +72,12 @@ window.CC_report=function(opts){opts=opts||{};var tx=T[L()],style=ls('cc-style',
   function draw(){var pe0=$('rlf');if(pe0&&style!=='labform')pe0.innerHTML='';$('rf').srcdoc='<body style="font-family:Arial;padding:30px;color:#555">'+tx.loading+'</body>';
     var ctx={age:curAge(),hideNo:!$('rn').checked,docNo:opts.docNo||docNo(),remarks:$('rr').value,lang:(opts.langs?rlang:undefined),sig:(ls('cc-sigshow','0')==='1'?S:Object.assign({},S,{imgs:['','','']})),fontBase:new URL('assets/fonts',location.href).href};
     var done=function(h,e){if(!h){$('rf').srcdoc='<body style="padding:30px;color:#b91c1c">Report error: '+(e&&e.message||e)+'</body>';return}var V=(!window.CCVer)?{html:h,rec:null}:(style==='labform'&&CCVer.wrapQrOnly)?CCVer.wrapQrOnly(h):CCVer.wrap(h);cur=V;html=V.html;$('rf').srcdoc=V.html;qs()};
+    setTimeout(fitFrame,150);
     if(style==='labform'&&window.CCLab&&!opts.build){var pe=$('rlf');if(pe&&!pe.firstChild)window.CCLab.panel(pe,draw);window.CCLab.build(ctx,done)}else if(opts.build)opts.build(style,ctx,done);else{var data=CCLive.extract();CCLive.render(style,data,ctx,done)}}
   $('rn').onchange=function(){lw('cc-hideno',$('rn').checked?'0':'1');draw()};
+  var tg=$('rp-tgl');if(tg)tg.onclick=function(){d.classList.toggle('panel-open');setTimeout(fitFrame,120)};
+  d.addEventListener('click',function(e){if(d.classList.contains('panel-open')&&!e.target.closest('.cc-rep-panel')&&!e.target.closest('#rp-tgl'))d.classList.remove('panel-open')});
   $('rc').onclick=function(){d.remove()};$('rqd').onclick=function(){if(window.CCVer)CCVer.exportQr(cur,qs)};$('rqs').onclick=function(){if(window.CCVer)CCVer.panel()};
-  $('rp').onclick=function(){if(window.CCVer&&cur&&cur.rec&&!cur.rec.pub){CCVer.publish(cur).then(qs,function(e){var q=d.querySelector('#rq');if(q)q.textContent='QR: فشل النشر ('+(e&&e.message||e)+'). '+CCVer.statusText(cur)})}var w=$('rf').contentWindow;w.focus();var old=document.title;try{var si=document.querySelector('input[placeholder="رقم العينة"],input[placeholder="Sample No."]'),sn=si&&si.value?('_'+si.value.trim().replace(/[\\/:*?"<>|]+/g,'_')):'';w.document.title=(opts.name||PAGE)+sn+(ageSel?'_'+ageSel+'d':'')+'_'+style}catch(e){}w.print()};
+  $('rp').onclick=function(){resetZoom();if(window.CCVer&&cur&&cur.rec&&!cur.rec.pub){CCVer.publish(cur).then(qs,function(e){var q=d.querySelector('#rq');if(q)q.textContent='QR: فشل النشر ('+(e&&e.message||e)+'). '+CCVer.statusText(cur)})}var w=$('rf').contentWindow;w.focus();var old=document.title;try{var si=document.querySelector('input[placeholder="رقم العينة"],input[placeholder="Sample No."]'),sn=si&&si.value?('_'+si.value.trim().replace(/[\\/:*?"<>|]+/g,'_')):'';w.document.title=(opts.name||PAGE)+sn+(ageSel?'_'+ageSel+'d':'')+'_'+style}catch(e){}w.print()};
   btns();sigs();rlb();draw();};
 })();
