@@ -29,6 +29,8 @@ html[data-ccl] table thead th{background:hsl(var(--secondary))}
 /* side list */
 .cc-side{position:fixed;top:0;bottom:0;inset-inline-start:var(--rw);width:288px;background:hsl(var(--secondary));border-inline-end:1px solid hsl(var(--border));overflow:auto;padding:12px 8px;z-index:40;transition:transform .2s}
 html[data-ccside="0"] .cc-side{display:none}
+.cc-side .cc-x{display:none;position:absolute;inset-inline-end:8px;top:8px;width:34px;height:34px;place-items:center;border-radius:9px;border:1px solid hsl(var(--border));background:hsl(var(--card));color:hsl(var(--foreground));cursor:pointer;z-index:2}
+.cc-side .cc-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 .cc-side h4{font-size:11px;letter-spacing:.4px;color:hsl(var(--muted-foreground));font-weight:800;padding:2px 8px 8px;display:flex;align-items:center;gap:8px}
 .cc-side .cc-brand{font-size:14px;color:hsl(var(--foreground));font-weight:800;padding:2px 8px 12px}
 .cc-g{display:flex;align-items:center;justify-content:space-between;width:100%;font-size:11px;color:hsl(var(--muted-foreground));font-weight:800;padding:10px 8px 4px}
@@ -91,6 +93,22 @@ html[data-ccl=C] .cc-main>main{padding-top:18px}
  #cc-example-btn span{display:none!important}
  html[data-ccl] body{overflow-x:clip}
  .cc-ctl{display:none!important}.cc-side .cc-ctl-m{display:flex;gap:8px;padding:0 8px 12px}
+}
+/* درج القائمة الجانبية على الموبايل والتابلت — لحد 1024px (بيغطي وضع «موقع الكمبيوتر» على الموبايل) */
+@media(max-width:1024px){
+ html[data-ccl]{--rw:0px;--sw:0px}
+ html[data-ccl] .cc-main{margin-inline-start:0}
+ html[data-ccl] .cc-rail{display:none!important}
+ .cc-side{position:fixed!important;inset-inline-start:0!important;top:0;bottom:0;width:min(86vw,320px)!important;
+   background:hsl(var(--side,220 23% 16%))!important;border:0!important;padding:12px 8px;overflow:auto;
+   transform:translateX(105%);transition:transform .2s;z-index:90;box-shadow:none}
+ html[dir=ltr] .cc-side{transform:translateX(-105%)}
+ html[data-ccside="0"] .cc-side{display:block!important}
+ html.cc-open .cc-side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.45)}
+ html.cc-open .cc-ov{display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:80}
+ html.cc-open,html.cc-open body{overflow:hidden!important}
+ .cc-side .cc-x{display:grid}
+ .cc-side .cc-brand{padding-inline-end:44px}
 }
 @media(max-width:768px){html[data-ccl] .cc-main>header button[class*='hover:opacity-80']{display:none!important}html[data-ccl] .cc-main>header>div>div{min-width:0;flex-wrap:nowrap;gap:6px!important}html[data-ccl] .cc-main>header button{padding-inline:8px!important}}
 @media(min-width:769px){.cc-ctl-m{display:none!important}}
