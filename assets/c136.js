@@ -13,7 +13,7 @@ var UNION=['1"','3/4"','1/2"','3/8"','#4','#8','#16','#30','#50','#100','#200'];
 var SIZE={'1"':25,'3/4"':19,'1/2"':12.5,'3/8"':9.5,'#4':4.75,'#8':2.36,'#16':1.18,'#30':.6,'#50':.3,'#100':.15,'#200':.075};
 var spec=0,type=0;
 var data=[0,1,2].map(function(){return {cum:[],orig:'',dry:'',wash:''}});
-var edits=[0,1,2].map(function(){return {min:{},max:{}}});
+var edits=[0,1,2,3].map(function(){return {min:{},max:{}}});
 var blend=[40,20,40];
 var specRow=null,root=null,panel=null,customCount=0;
 [].forEach.call(document.querySelectorAll('span'),function(s){if(!specRow&&s.textContent.trim()==='المواصفة:')specRow=s.parentNode;});
@@ -22,7 +22,107 @@ var kids=[].slice.call(root.children);var tabs=kids[1];
 var gen=[];/* generated nodes */
 function ico(k){return k==='ok'?'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>':'<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-3.5 h-3.5"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/></svg>';}
 /* C136/C136M-25 10.2: percentages to the nearest whole number, except passing 75 um (#200) below 10 %, to 0.1 %. Display only; calculation unchanged. */ function pct(x,nm,isPass){return (isPass&&nm==='#200'&&x<10?CC.fmt(x,1):String(Math.round(x)))+'%';}
-function limits(ti,i){var l=ti>=4?['','']:LIM[spec][ti][i];var e=edits[ti];return [e.min[i]!=null?e.min[i]:String(l[0]),e.max[i]!=null?e.max[i]:String(l[1])];}
+/* الحدود بقت من مجموعات محفوظة أو إدخال المستخدم — مفيش أرقام مواصفة مطبوعة جوه الخانات */
+function limits(ti,i){var e=edits[ti]||{min:{},max:{}};return [e.min&&e.min[i]!=null?e.min[i]:'',e.max&&e.max[i]!=null?e.max[i]:''];}
+
+/* ═══ مجموعات حدود التدرج: محفوظة + قائمة منسدلة + مواصفات جاهزة كعناصر ═══ */
+var LIM_KEY='cc-grad-limits';
+function limLoad(){try{var a=JSON.parse(CCk.g(LIM_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
+function limSaveAll(a){try{CCk.s(LIM_KEY,JSON.stringify(a))}catch(e){}}
+var limSets=limLoad(),curSetId=null,limDirty=false,selBySig={};
+function tabSieves(){return type===3?UNION.slice():NAMES[type].slice()}
+function tabSig(){return tabSieves().join('|')}
+function setById(id){if(!id)return null;var i;for(i=0;i<limSets.length;i++)if(limSets[i].id===id)return limSets[i];var pre=presetList();for(i=0;i<pre.length;i++)if(pre[i].id===id)return pre[i];return null}
+function presetList(){
+ var out=[];if(type>=4||type===3)return out;
+ for(var sp=0;sp<SP.length;sp++){var rows=LIM[sp]&&LIM[sp][type];if(!rows)continue;
+  out.push({id:'std:'+sp,name:SP[sp]+' — '+TYPES[type].ar,std:true,spec:sp,sig:tabSig(),rows:rows.map(function(r){return [r[0]==='-'?'':String(r[0]),r[1]==='-'?'':String(r[1])]})});}
+ return out;
+}
+function setsForTab(){var g=tabSig();return limSets.filter(function(x){return x.sig===g})}
+function collectRows(){return tabSieves().map(function(_,i){var e=edits[type]||{min:{},max:{}};return [e.min[i]!=null?String(e.min[i]):'',e.max[i]!=null?String(e.max[i]):'']})}
+function hasLimits(ti){var e=edits[ti]||{min:{},max:{}};return Object.keys(e.min||{}).some(function(k){return isFinite(CC.num(e.min[k]))})||Object.keys(e.max||{}).some(function(k){return isFinite(CC.num(e.max[k]))})}
+function applySet(set){
+ edits[type]={min:{},max:{}};
+ if(set&&set.rows){set.rows.forEach(function(r,i){if(r[0]!==''&&r[0]!=null)edits[type].min[i]=r[0];if(r[1]!==''&&r[1]!=null)edits[type].max[i]=r[1];});}
+ curSetId=set?set.id:null;limDirty=false;
+}
+function limState(){
+ var set=setById(curSetId);
+ if(!hasLimits(type)&&!curSetId)return 'بدون حدود — اختر مجموعة أو اكتب الحدود';
+ var nm=set?set.name:'حدود مؤقتة';
+ return (limDirty?'✎ معدّلة ولم تُحفظ · ':'')+nm;
+}
+function limitsHtml(){
+ var sets=setsForTab(),pre=presetList();
+ var opts='<option value="">— بدون حدود —</option>';
+ pre.forEach(function(p){opts+='<option value="'+esc(p.id)+'"'+(curSetId===p.id?' selected':'')+'>'+esc(p.name)+' (مواصفة)</option>'});
+ if(sets.length)opts+='<optgroup label="مجموعاتي المحفوظة">'+sets.map(function(x){return '<option value="'+esc(x.id)+'"'+(curSetId===x.id?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</optgroup>';
+ var isC=type===3;
+ var tbl='';
+ if(isC){
+  tbl='<div class="overflow-x-auto rounded-lg border border-border mt-2"><table class="w-full text-xs border-collapse"><thead><tr class="bg-muted/50 border-b border-border"><th class="py-1.5 px-2 text-center font-bold text-foreground border-l border-border">Sieve</th><th class="py-1.5 px-2 text-center font-bold text-accent border-l border-border">الحد الأدنى Min</th><th class="py-1.5 px-2 text-center font-bold text-accent">الحد الأعلى Max</th></tr></thead><tbody>'+
+   UNION.map(function(sv,i){return '<tr class="border-b border-border"><td class="py-1.5 px-2 text-center font-mono font-bold text-foreground border-l border-border">'+sv+'</td><td class="py-1 px-2 text-center border-l border-border"><input type="text" inputmode="decimal" dir="ltr" class="input-engineering w-16 text-center text-xs mx-auto border-accent/30" data-cmin="'+i+'" value="'+(edits[3].min[i]!=null?esc(edits[3].min[i]):'')+'" placeholder="—"></td><td class="py-1 px-2 text-center"><input type="text" inputmode="decimal" dir="ltr" class="input-engineering w-16 text-center text-xs mx-auto border-accent/30" data-cmax="'+i+'" value="'+(edits[3].max[i]!=null?esc(edits[3].max[i]):'')+'" placeholder="—"></td></tr>'}).join('')+'</tbody></table></div>';
+ }
+ return '<div class="glass-card p-3 mb-3 cc-noprint" data-limits>'+
+  '<div class="flex items-center justify-between gap-2 flex-wrap"><p class="text-xs font-bold text-foreground">حدود التدرج — Gradation Limits</p><span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-primary/10 border border-primary/20 text-primary" data-lstate>'+esc(limState())+'</span></div>'+
+  '<div class="grid gap-2 mt-2" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">'+
+   '<label class="text-[10px] text-muted-foreground font-bold">المجموعة المحفوظة<select data-lset class="input-engineering w-full text-xs mt-0.5" style="height:34px">'+opts+'</select></label>'+
+   '<label class="text-[10px] text-muted-foreground font-bold">اسم المجموعة<input data-lname type="text" dir="auto" class="input-engineering w-full text-xs mt-0.5" placeholder="مثال: كود مصري 3/4" value="'+(setById(curSetId)?esc(setById(curSetId).name):'')+'"></label>'+
+  '</div>'+
+  '<div class="flex flex-wrap gap-2 mt-2">'+
+   '<button type="button" data-lsave class="px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-bold">حفظ المجموعة</button>'+
+   '<button type="button" data-lcopy class="px-3 py-1.5 rounded-lg border border-primary/40 text-primary text-xs font-bold">حفظ كنسخة</button>'+
+   '<button type="button" data-ldel class="px-3 py-1.5 rounded-lg border border-destructive/40 text-destructive text-xs font-bold">حذف المجموعة</button>'+
+  '</div>'+
+  (isC?'':'<p class="text-[10px] text-muted-foreground mt-1.5">اكتب الحد الأدنى والأعلى في عمودَي Min / Max جنب كل منخل — أو اختر مجموعة فتتملى لوحدها.</p>')+
+  tbl+'</div>';
+}
+function limMsg(t,col){
+ try{var d=document.getElementById('cc-lim-toast');
+  if(!d){d=document.createElement('div');d.id='cc-lim-toast';d.className='cc-noprint';d.style.cssText='position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:9999;padding:9px 16px;border-radius:10px;font:700 12.5px Cairo,system-ui;direction:rtl;box-shadow:0 6px 18px rgba(0,0,0,.35)';document.body.appendChild(d);}
+  d.textContent=t;d.style.background=col===true?'#0f766e':(col||'#b45309');d.style.color='#fff';d.style.display='block';
+  clearTimeout(d.__t);d.__t=setTimeout(function(){d.style.display='none'},2200);}catch(e){}}
+function saveLimSet(asCopy){
+ var nm=(root.querySelector('[data-lname]')||{}).value||'';
+ nm=String(nm).trim();
+ var cur=setById(curSetId);
+ if(!nm)nm=cur&&!cur.std?cur.name:'';
+ if(!nm){limMsg('اكتب اسم المجموعة الأول','#b45309');return}
+ var rows=collectRows();
+ var sig=tabSig();
+ var ex=null;if(!asCopy&&cur&&!cur.std)ex=cur;else limSets.forEach(function(x){if(!ex&&x.sig===sig&&x.name===nm)ex=x});
+ if(ex){ex.rows=rows;ex.at=Date.now();curSetId=ex.id;}
+ else{var id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);limSets.push({id:id,name:nm,sig:sig,rows:rows,at:Date.now()});curSetId=id;}
+ limSaveAll(limSets);limDirty=false;selBySig[tabSig()]=curSetId;saveSt();
+ limMsg('اتحفظت مجموعة الحدود «'+nm+'»',true);
+ render();
+}
+function delLimSet(){
+ var cur=setById(curSetId);
+ if(!cur||cur.std){limMsg('اختر مجموعة من مجموعاتك الأول','#b45309');return}
+ if(!confirm('حذف مجموعة الحدود «'+cur.name+'»؟'))return;
+ limSets=limSets.filter(function(x){return x.id!==cur.id});limSaveAll(limSets);
+ curSetId=null;selBySig[tabSig()]=null;saveSt();edits[type]={min:{},max:{}};limDirty=false;render();
+}
+function wireLimits(){
+ var box=root.querySelector('[data-limits]');if(!box)return;
+ var sel=box.querySelector('[data-lset]');
+ if(sel)sel.addEventListener('change',function(){
+   var id=sel.value,set=setById(id);
+   if(set&&set.std&&set.spec!=null){spec=set.spec;setActive();}
+   applySet(set||null);selBySig[tabSig()]=curSetId;saveSt();
+   if(set&&set.name){var ni=box.querySelector('[data-lname]');if(ni&&!set.std)ni.value=set.name;else if(ni&&set.std)ni.value=set.name;}
+   if(type===3){render();return}
+   render();
+ });
+ var sv=box.querySelector('[data-lsave]');if(sv)sv.addEventListener('click',function(){saveLimSet(false)});
+ var cp=box.querySelector('[data-lcopy]');if(cp)cp.addEventListener('click',function(){saveLimSet(true)});
+ var dl=box.querySelector('[data-ldel]');if(dl)dl.addEventListener('click',delLimSet);
+ box.querySelectorAll('[data-cmin],[data-cmax]').forEach(function(inp){
+  inp.addEventListener('input',function(){var k=inp.hasAttribute('data-cmin')?'min':'max';var i=+inp.getAttribute(k==='min'?'data-cmin':'data-cmax');edits[3][k][i]=inp.value;limDirty=true;saveSt();var st=root.querySelector('[data-lstate]');if(st)st.textContent=limState();});
+ });
+}
 /* core calc for one aggregate type */
 function calc(ti){
  var names=NAMES[ti],n=names.length,d=data[ti],cums=[];
@@ -49,7 +149,7 @@ function tableHtml(ti,res){
 }
 function sumRet(res){return res.rows.reduce(function(a,r){return a+(r.ret||0)},0);}
 function fmHtml(res){return 'Fineness Modulus = <span class="text-primary font-mono">'+(res.hasData?CC.fmt(res.fm,2):'—')+'</span>';}
-function badgeHtml(res){var ok=res.all;return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full '+(ok?'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400':'bg-red-500/10 border border-red-500/20 text-red-400')+' font-bold text-xs">'+ico(ok?'ok':'x')+(ok?' مطابق للمواصفات':' غير مطابق')+'</span>'+(res.hasData?'<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-mono text-primary font-bold">FM = '+CC.fmt(res.fm,2)+'</span>':'');}
+function badgeHtml(res){var lim=hasLimits(type);if(!lim)return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/40 border border-border text-muted-foreground font-bold text-xs">بدون حدود — اختر مجموعة أو أدخل الحدود</span>'+(res.hasData?'<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-mono text-primary font-bold">FM = '+CC.fmt(res.fm,2)+'</span>':'');var ok=res.all;return '<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full '+(ok?'bg-emerald-500/10 border border-emerald-500/20 text-emerald-400':'bg-red-500/10 border border-red-500/20 text-red-400')+' font-bold text-xs">'+ico(ok?'ok':'x')+(ok?' مطابق للمواصفات':' غير مطابق')+'</span>'+(res.hasData?'<span class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-mono text-primary font-bold">FM = '+CC.fmt(res.fm,2)+'</span>':'');}
 function rowHtml(r,i){
  var pan=r.min==null;var fail=!pan&&!r.ok;
  return '<tr class="border-b border-border transition-colors '+(fail?'bg-destructive/5':'hover:bg-muted/20')+'" data-i="'+i+'"><td class="py-2 px-2 text-center font-mono font-bold text-foreground border-l border-border">'+r.name+'</td><td class="py-2 px-2 text-center border-l border-border bg-primary/5"><input type="text" inputmode="decimal" dir="ltr" class="input-engineering w-20 text-center text-xs mx-auto border-primary/30 focus:border-primary" placeholder="0" value="'+r.cum+'" data-k="cum"></td><td class="py-2 px-2 text-center font-mono text-muted-foreground border-l border-border text-xs" data-c="ret">'+(r.ret==null?'—':CC.fmt(r.ret,2))+'</td><td class="py-2 px-2 text-center font-mono text-muted-foreground border-l border-border" data-c="cp">'+pct(r.cp,r.name,false)+'</td><td class="py-2 px-2 text-center font-mono font-bold border-l border-border '+(fail?'text-destructive':'text-foreground')+'" data-c="pass">'+pct(r.pass,r.name,true)+'</td>'+
@@ -88,7 +188,9 @@ function chartSvg(names,series,h){
 function legend(items){return '<ul style="padding:0;margin:0;text-align:center;font-size:9px;margin-top:-18px">'+items.map(function(it){return '<li style="display:inline-block;margin-right:10px;color:'+it[1]+'">'+it[0]+'</li>'}).join('')+'</ul>';}
 function curveCard(ti,res){
  var names=res.rows.slice(0,NAMES[ti].length).map(function(r){return r.name});
- var series=[{c:'hsl(var(--accent)/0.5)',w:1,v:res.rows.slice(0,names.length).map(function(r){return CC.num(r.max)})},{c:'hsl(var(--accent)/0.5)',w:1,v:res.rows.slice(0,names.length).map(function(r){return CC.num(r.min)})},{c:'hsl(var(--primary))',w:2,v:res.rows.slice(0,names.length).map(function(r){return r.pass})}];
+ var mx=res.rows.slice(0,names.length).map(function(r){return CC.num(r.max)}),mn=res.rows.slice(0,names.length).map(function(r){return CC.num(r.min)});
+ var okm=function(a){return a.every(function(v){return isFinite(v)})};
+ var series=[];if(okm(mx))series.push({c:'hsl(var(--accent)/0.5)',w:1,v:mx});if(okm(mn))series.push({c:'hsl(var(--accent)/0.5)',w:1,v:mn});series.push({c:'hsl(var(--primary))',w:2,v:res.rows.slice(0,names.length).map(function(r){return r.pass})});
  return '<div class="glass-card p-4 mt-4" data-curve><p class="text-xs font-bold text-foreground mb-3">Gradation Curve — '+TYPES[ti].en+(ti>=4?' (user-entered limits)':'')+'</p><div class="recharts-responsive-container" style="width:100%;height:200px"><div class="recharts-wrapper" style="position:relative;width:100%;height:100%;max-height:200px;max-width:699px">'+chartSvg(names,series,200)+'</div></div></div>';
 }
 function blendTotal(){return blend.reduce(function(a,b){return a+(isFinite(b)?b:0)},0);}
@@ -103,7 +205,12 @@ function compoundHtml(){
  return h+'</div><div class="glass-card p-4 mt-2" data-curve>'+compCurve()+'</div>';
 }
 function compCurve(){
- var series=[{c:'#f59e0b',w:1.5,v:UNION.map(function(sv){return passAt(0,sv)})},{c:'#60a5fa',w:1.5,v:UNION.map(function(sv){return passAt(1,sv)})},{c:'#34d399',w:1.5,v:UNION.map(function(sv){return passAt(2,sv)})},{c:'hsl(var(--primary))',w:3,v:blended()}];
+ var series=[{c:'#f59e0b',w:1.5,v:UNION.map(function(sv){return passAt(0,sv)})},{c:'#60a5fa',w:1.5,v:UNION.map(function(sv){return passAt(1,sv)})},{c:'#34d399',w:1.5,v:UNION.map(function(sv){return passAt(2,sv)})}];
+ var cmx=UNION.map(function(sv,i){return CC.num((edits[3].max||{})[i])}),cmn=UNION.map(function(sv,i){return CC.num((edits[3].min||{})[i])});
+ var allf=function(a){return a.every(function(v){return isFinite(v)})};
+ if(allf(cmx))series.push({c:'hsl(var(--accent)/0.6)',w:1,dash:'5 4',v:cmx});
+ if(allf(cmn))series.push({c:'hsl(var(--accent)/0.6)',w:1,dash:'5 4',v:cmn});
+ series.push({c:'hsl(var(--primary))',w:3,v:blended()});
  return '<p class="text-xs font-bold text-foreground mb-1">منحنى التدرج المركب — Compound Gradation</p><p class="text-[10px] text-muted-foreground font-mono mb-3" data-sub>'+CC.fmt(blend[0],2)+'% Coarse 3/4" + '+CC.fmt(blend[1],2)+'% Coarse 3/8" + '+CC.fmt(blend[2],2)+'% Fine</p><div class="recharts-responsive-container" style="width:100%;height:220px"><div class="recharts-wrapper" style="position:relative;width:100%;height:100%;max-height:220px;max-width:699px">'+chartSvg(UNION,series,220)+legend([['3/4"','#f59e0b'],['3/8"','#60a5fa'],['Sand','#34d399'],['Blended','var(--primary-color,#d4a017)']])+'</div></div>';
 }
 window.CC_c136Custom=function(){return type>=4?TYPES[type].en:null};window.CC_c136Name=function(){return TYPES[type].en};
@@ -121,12 +228,13 @@ function render(){
  [].forEach.call(root.children,function(c){if(gen.indexOf(c)<0&&c!==specRow&&c!==tabs)c.parentNode&&c.setAttribute('data-orig','1');});
  var orig=[].slice.call(root.children).filter(function(c){return c!==specRow&&c!==tabs&&c!==panel;});orig.forEach(function(c){c.style.display='none'});
  setActive();
- if(type===3){insertAfterTabs(compoundHtml());wireCompound();return;}
+ if(!limDirty)curSetId=selBySig[tabSig()]||null;
+ if(type===3){insertAfterTabs(limitsHtml()+compoundHtml());wireCompound();wireLimits();return;}
  var res=calc(type);
- insertAfterTabs(weightsHtml(type)+tableHtml(type,res)+curveCard(type,res));
- wireTable();
+ insertAfterTabs(weightsHtml(type)+limitsHtml()+tableHtml(type,res)+curveCard(type,res));
+ wireTable();wireLimits();
 }
-function saveSt(){try{var cu=[];for(var k=0;k<customCount;k++){var ti=4+k;cu.push({name:TYPES[ti].en,names:NAMES[ti],data:data[ti],edits:edits[ti]});}var fr=calc(2);CCk.s('cc-c136',JSON.stringify({std:[0,1,2].map(function(i){return data[i]}),blend:blend,custom:cu,fm:fr.hasData?CC.fmt(fr.fm,2):null,at:Date.now()}))}catch(e){}}
+function saveSt(){try{var cu=[];for(var k=0;k<customCount;k++){var ti=4+k;cu.push({name:TYPES[ti].en,names:NAMES[ti],data:data[ti],edits:edits[ti]});}var fr=calc(2);if(curSetId)selBySig[tabSig()]=curSetId;var sel=selBySig;CCk.s('cc-c136',JSON.stringify({std:[0,1,2].map(function(i){return data[i]}),blend:blend,custom:cu,edits:edits,sel:sel,fm:fr.hasData?CC.fmt(fr.fm,2):null,at:Date.now()}))}catch(e){}}
 function patch(){
  var res=calc(type);saveSt();
  var tb=root.querySelector('table');if(!tb)return;
@@ -142,12 +250,13 @@ function patch(){
  root.querySelector('[data-fm]').innerHTML=fmHtml(res);
  root.querySelector('[data-t1]').textContent='gm '+CC.fmt(res.total,2);root.querySelector('[data-t2]').textContent='gm '+CC.fmt(sumRet(res),2);
  root.querySelector('[data-chips]').innerHTML=chipsHtml(type);
+ var lst=root.querySelector('[data-lstate]');if(lst)lst.textContent=limState();
  var cv=root.querySelector('[data-curve]');var names=res.rows.slice(0,NAMES[type].length).map(function(r){return r.name});
  var series=[{c:'hsl(var(--accent)/0.5)',w:1,v:res.rows.slice(0,names.length).map(function(r){return CC.num(r.max)})},{c:'hsl(var(--accent)/0.5)',w:1,v:res.rows.slice(0,names.length).map(function(r){return CC.num(r.min)})},{c:'hsl(var(--primary))',w:2,v:res.rows.slice(0,names.length).map(function(r){return r.pass})}];
  cv.querySelector('.recharts-wrapper').innerHTML=chartSvg(names,series,200);
 }
 function wireTable(){
- root.querySelectorAll('tbody tr').forEach(function(tr,i){[].forEach.call(tr.querySelectorAll('input'),function(inp){inp.addEventListener('input',function(){var k=inp.getAttribute('data-k');if(k==='cum')data[type].cum[i]=inp.value;else if(edits[type]&&edits[type][k])edits[type][k][i]=inp.value;patch();});});});
+ root.querySelectorAll('tbody tr').forEach(function(tr,i){[].forEach.call(tr.querySelectorAll('input'),function(inp){inp.addEventListener('input',function(){var k=inp.getAttribute('data-k');if(k==='cum')data[type].cum[i]=inp.value;else if(edits[type]&&edits[type][k]){edits[type][k][i]=inp.value;limDirty=true;saveSt();}patch();});});});
  root.querySelectorAll('[data-w]').forEach(function(inp){inp.addEventListener('input',function(){data[type][inp.getAttribute('data-w')]=inp.value;saveSt();root.querySelector('[data-chips]').innerHTML=chipsHtml(type);});});
 }
 function wireCompound(){
@@ -176,6 +285,6 @@ panel.querySelector('[data-cn=ok]').addEventListener('click',function(){var nm=p
 specRow.querySelectorAll('button').forEach(function(b,i){b.addEventListener('click',function(){spec=i;edits.forEach(function(e,ti){if(ti>=4)return;e.min={};e.max={};});render();});});
 [].forEach.call(tabs.querySelectorAll('button'),function(b,i){if(b.title||b.hasAttribute('data-ct')||b.hasAttribute('data-addct'))return;b.addEventListener('click',function(){type=i;render();});});
 var pbtn=tabs.querySelector('button[title]');if(pbtn)pbtn.addEventListener('click',function(){window.CC_report()});
-try{var sv=JSON.parse(CCk.g('cc-c136')||'null');if(sv){(sv.std||[]).forEach(function(d,i){if(d&&i<3)data[i]=Object.assign({cum:[],orig:'',dry:'',wash:''},d)});if(sv.blend&&sv.blend.length===3)blend=sv.blend;(sv.custom||[]).forEach(function(c){addCustom(c.name,c.names);var ti=3+customCount;data[ti]=c.data?Object.assign({cum:[],orig:'',dry:'',wash:''},c.data):data[ti];edits[ti]=c.edits||edits[ti];});saveSt();type=0;}}catch(e){}
+try{var sv=JSON.parse(CCk.g('cc-c136')||'null');if(sv){(sv.std||[]).forEach(function(d,i){if(d&&i<3)data[i]=Object.assign({cum:[],orig:'',dry:'',wash:''},d)});if(sv.blend&&sv.blend.length===3)blend=sv.blend;if(sv.edits)edits=sv.edits.map(function(e){return {min:(e&&e.min)||{},max:(e&&e.max)||{}}});if(sv.sel)selBySig=sv.sel;(sv.custom||[]).forEach(function(c){addCustom(c.name,c.names);var ti=3+customCount;data[ti]=c.data?Object.assign({cum:[],orig:'',dry:'',wash:''},c.data):data[ti];edits[ti]=c.edits||edits[ti];});saveSt();type=0;}}catch(e){}
 render();
 })();
