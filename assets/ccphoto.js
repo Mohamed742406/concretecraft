@@ -146,7 +146,10 @@
     if (!inp) {
       inp = document.createElement('input');
       inp.type = 'file'; inp.id = 'ccPhotoInput'; inp.accept = 'image/*';
-      inp.style.display = 'none';
+      /* مخفي بالتحريك برّه الشاشة، مش display:none — display:none بيمنع فتح
+         الكاميرا/الملفات على موبايل أندرويد وآيفون */
+      inp.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+      inp.setAttribute('aria-hidden', 'true');
       inp.addEventListener('change', onPick);
       document.body.appendChild(inp);
     }
