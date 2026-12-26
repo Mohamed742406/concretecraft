@@ -9,7 +9,8 @@ R.setAttribute('data-ccl',L);if(ls('cc-side','1')==='0')R.setAttribute('data-ccs
 var PALS=[['navy','كحلي'],['light','فاتح'],['gold','ذهبي'],['sage','زيتي']];
 var P=ls('cc-palette','navy');if(!PALS.some(function(x){return x[0]===P}))P='navy';
 R.setAttribute('data-ccp',P);
-['skin-tokens.css','skin-palettes.css','skin.css'].forEach(function(f){var l=document.createElement('link');l.rel='stylesheet';l.href=base+f;document.head.appendChild(l);});
+var CCV='20261226c';
+['skin-tokens.css','skin-palettes.css','skin.css'].forEach(function(f){var l=document.createElement('link');l.rel='stylesheet';l.href=base+f+'?v='+CCV;document.head.appendChild(l);});
 var PAGE=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
 var TESTS=[['c136','C136','التحليل المنخلي'],['c127','C127','الكثافة النوعية — خشن'],['c128','C128','الكثافة النوعية — ناعم'],['c29','C29','الكثافة الظاهرية'],['c88','C88','اختبار الأصالة'],['c142','C142','كتل الطين والجزيئات الهشة'],['c117','C117','المواد الأنعم من #200'],['c131','C131','مقاومة التآكل لوس أنجلوس'],['d2419','D2419','المكافئ الرملي'],['d4791','D4791','الجزيئات المفلطحة'],['c40','C40','الشوائب العضوية'],['tech','TECH','ورقة متابعة الفني'],['c39','C39','مقاومة الانضغاط']];
 var IC={sun:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',moon:'<svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',menu:'<svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',flask:'<svg viewBox="0 0 24 24"><path d="M10 2v7.5L4.5 19a2 2 0 0 0 1.7 3h11.6a2 2 0 0 0 1.7-3L14 9.5V2"/><path d="M8.5 2h7M7 16h10"/></svg>',file:'<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>',print:'<svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>',mix:'<svg viewBox="0 0 24 24"><path d="M4 7h16l-2 13H6zM8 7l1-4h6l1 4"/></svg>',dash:'<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',shield:'<svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',chev:'<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',cost:'<svg viewBox="0 0 24 24"><path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>',gear:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>'};
@@ -86,5 +87,17 @@ function build(){
  var title=cur?cur[2]+' <span dir="ltr" style="color:hsl(var(--muted-foreground));font-weight:600;font-size:13px">ASTM '+cur[1]+'</span>':(PAGE==='mix'?'تصميم الخلطة — ACI 211.1':PAGE==='dashboard'?'لوحة التحكم':'اختبارات المواد');
  crumb.innerHTML='<div class="cc-bc">'+(PAGE==='mix'?'تصميم الخلطة':PAGE==='dashboard'?'لوحة التحكم':'اختبارات المواد')+' /<b>'+title+'</b></div><div class="cc-seg"><a class="'+(sect==='tests'?'on':'')+'" href="index.html">اختبارات</a><a class="'+(sect==='mix'?'on':'')+'" href="mix.html">خلطة</a><a class="'+(sect==='dash'?'on':'')+'" href="index.html">لوحة</a></div>';
 }
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,0)});else setTimeout(build,0);
+/* stale-page check: if a newer build is published, offer a refresh (no auto-reload, never interrupts typing) */
+function staleCheck(){
+ try{fetch(base+'version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){
+  if(!j||!j.v||j.v===CCV)return;
+  if(document.getElementById('cc-stale'))return;
+  var b=document.createElement('div');b.id='cc-stale';b.className='cc-noprint';
+  b.style.cssText='position:fixed;inset-inline:0;bottom:0;z-index:99999;background:#1d4ed8;color:#fff;font:700 13px Cairo,system-ui;padding:10px 14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap';
+  b.innerHTML='<span>فيه تحديث جديد للمنصة.</span><button type="button" style="background:#fff;color:#1d4ed8;border:0;border-radius:8px;padding:6px 14px;font:800 13px Cairo,system-ui;cursor:pointer">تحديث الآن</button>';
+  b.querySelector('button').onclick=function(){location.reload()};
+  document.body.appendChild(b);
+ }).catch(function(){});}catch(e){}
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(build,0);setTimeout(staleCheck,1200)});else{setTimeout(build,0);setTimeout(staleCheck,1200)}
 })();
