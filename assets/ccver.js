@@ -34,20 +34,23 @@ function lhHtml(){var l=lab();if(!l.lh||!(l.name||l.logo||l.line||l.addr))return
 var BOX='<div class="qr"><span>QR</span></div>';
 /* put a real QR into the signature strip of every page of a report document (string in, string out) */
 function wrap(html){
- try{html=String(html);if(!opts().qr||html.indexOf(BOX)<0)return{html:html,rec:null};
+ try{html=String(html);if(!opts().qr||html.indexOf(BOX)<0)return{html:lhiApply(html),rec:null};
   var fp=sha256(html),r=recFor(fp),img=qrSvg(verifyUrl(r.tok),15);
   var stm=(lab().stampShow&&lab().stamp)?'<img class="cc-stamp" src="'+lab().stamp+'" alt="" style="position:absolute;right:92px;bottom:3px;height:15mm;max-width:30mm;object-fit:contain;opacity:.92">':'';var box=stm+'<div class="qr" style="flex-direction:column;gap:1px">'+img+'<span style="width:auto;height:auto;border:0;font-size:4.2pt;color:#333;white-space:nowrap">'+r.id+' | FP '+fp.slice(0,8).toUpperCase()+'</span></div>';
-  var out=html.split(BOX).join(box);if(stm)out=out.split('class="sig"').join('class="sig" style="position:relative"');var LH=lhHtml();if(LH){out=out.split('<div class="page">').join('<div class="page">'+LH);var FIT='<script>(function(){function f(){[].forEach.call(document.querySelectorAll(".page"),function(p){var l=p.querySelector(".cc-lh");if(!l||p.__fit)return;p.__fit=1;l.style.flex="none";var H=p.clientHeight,h=l.offsetHeight+4,z=(H-h)/H;[].forEach.call(p.children,function(c){if(c!==l&&!c.classList.contains("cc-stamp"))c.style.zoom=z})})}if(document.readyState==="complete")f();else window.addEventListener("load",f)})()<\/script>';out=out.indexOf('</body>')>=0?out.replace('</body>',FIT+'</body>'):out+FIT}return{html:out,rec:r,fp:fp}
+  var out=html.split(BOX).join(box);if(stm)out=out.split('class="sig"').join('class="sig" style="position:relative"');out=lhiApply(out);var LH=lhHtml();if(LH){out=out.split('<div class="page">').join('<div class="page">'+LH);var FIT='<script>(function(){function f(){[].forEach.call(document.querySelectorAll(".page"),function(p){var l=p.querySelector(".cc-lh");if(!l||p.__fit)return;p.__fit=1;l.style.flex="none";var H=p.clientHeight,h=l.offsetHeight+4,z=(H-h)/H;[].forEach.call(p.children,function(c){if(c!==l&&!c.classList.contains("cc-stamp"))c.style.zoom=z})})}if(document.readyState==="complete")f();else window.addEventListener("load",f)})()<\/script>';out=out.indexOf('</body>')>=0?out.replace('</body>',FIT+'</body>'):out+FIT}return{html:out,rec:r,fp:fp}
  }catch(e){return{html:html,rec:null}}}
 
 /* English BS/BRE report: not built from the shared template, so it gets its own QR block and a standalone document to publish */
 var BSCSS='body{margin:0;background:#fff}#bs-rep{display:block;background:#fff;color:#000;direction:ltr;font:12px Arial,sans-serif;padding:16mm;max-width:210mm;margin:0 auto;box-sizing:border-box}.bsr-t{width:100%;border-collapse:collapse;margin:6px 0}.bsr-t th,.bsr-t td{border:1px solid #444;padding:3px 6px;text-align:left;color:#000}.bsr-t th{background:#eee}#bs-rep h1{font-size:18px}#bs-rep h2{font-size:14px;margin-top:12px}#bs-rep h3{font-size:12px}.bsr-s{font-size:10px;color:#333;margin:4px 0}.bsr-w{color:#a00;margin:4px 0}';
 function wrapBS(inner){
- try{inner=String(inner);if(!opts().qr)return{inner:inner,rec:null};
+ try{inner=String(inner);
+  if(!opts().qr){var LI0=lhiImgs();if(!LI0)return{inner:inner,rec:null};
+   var doc0='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BS mix design report</title><style>'+BSCSS+bsLhiCss()+'</style></head><body><div id="bs-rep">'+LI0+inner+'</div></body></html>';
+   return{inner:LI0+inner,html:doc0,rec:null};}
   var fp=sha256(inner),r=recFor(fp),img=qrSvg(verifyUrl(r.tok),22),np=(!r.pub&&!signedIn())?'<br><span class="bsr-unpub" style="color:#a00">Not published online yet: the verification link will not open until the lab signs in and prints again.</span>':'';
   var qb='<div class="bsr-qr" style="display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-top:12px;font-size:9px;color:#333"><div style="text-align:right">Scan to verify this report<br>'+r.id+' | FP '+fp.slice(0,8).toUpperCase()+np+'</div>'+img+'</div>';
-  var stp=(lab().stampShow&&lab().stamp)?'<img class="cc-stamp" src="'+lab().stamp+'" alt="" style="height:22mm;max-width:40mm;object-fit:contain;margin-right:auto">':'';qb=qb.replace('<div style="text-align:right">',stp+'<div style="text-align:right">');var full=lhHtml()+inner+qb;
-  var doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BS mix design report</title><style>'+BSCSS+'</style></head><body><div id="bs-rep">'+full+'</div></body></html>';
+  var stp=(lab().stampShow&&lab().stamp)?'<img class="cc-stamp" src="'+lab().stamp+'" alt="" style="height:22mm;max-width:40mm;object-fit:contain;margin-right:auto">':'';qb=qb.replace('<div style="text-align:right">',stp+'<div style="text-align:right">');var full=lhiImgs()+lhHtml()+inner+qb;
+  var doc='<!doctype html><html lang="en"><head><meta charset="utf-8"><title>BS mix design report</title><style>'+BSCSS+bsLhiCss()+'</style></head><body><div id="bs-rep">'+full+'</div></body></html>';
   return{inner:full,html:doc,rec:r,fp:fp}
  }catch(e){return{inner:inner,rec:null}}}
 /* ---- lab sign-in: Email/Password (REST) or Google (Firebase SDK loaded on demand) ---- */
@@ -89,7 +92,13 @@ function panel(){
   +'<label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="lbst" '+(lab().stampShow?'checked':'')+' style="width:18px;height:18px"><span>إظهار الختم على كل التقارير (الافتراضي: مخفي)</span></label>'
   +'<label style="display:flex;gap:10px;align-items:center;margin:6px 0"><input type="checkbox" id="lbsg" '+(CCk.g('cc-sigshow')==='1'?'checked':'')+' style="width:18px;height:18px"><span>إظهار صور التوقيعات على التقارير (الافتراضي: مخفي)</span></label>'+['صورة الختم|stamp'].map(function(x){x=x.split('|');return '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>'+x[0]+(lab()[x[1]]?' ✓':'')+'</span><label style="'+B+';'+S+'">اختيار صورة<input type="file" accept="image/*" data-lbf="'+x[1]+'" style="display:none"></label></div>'}).join('')
   +'<small style="color:#555;display:block">صور التوقيعات الثلاثة بتترفع من نافذة التقرير (قسم التوقيعات) زي ما هي.</small></div>'
-  +'<div style="'+SEC+'"><b>2. ترويسة المعمل والشعار</b><label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="lblh" '+(lab().lh?'checked':'')+' style="width:18px;height:18px"><span>طباعة ترويسة المعمل في التقارير (الافتراضي: مقفول)</span></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" id="lbn" value="'+esc(lab().name||'')+'" placeholder="اسم المعمل" style="'+I+'"><input type="text" id="lbl" value="'+esc(lab().line||'')+'" placeholder="سطر فني (اختياري)" style="'+I+'"></div><textarea id="lba" placeholder="العنوان / الهاتف / الإيميل (سطرين)" rows="2" style="'+I+';margin-top:8px">'+esc(lab().addr||'')+'</textarea><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px"><span>شعار المعمل'+(lab().logo?' ✓':'')+'</span><label style="'+B+';'+S+'">اختيار صورة<input type="file" accept="image/*" data-lbf="logo" style="display:none"></label></div></div>'
+  +'<div style="'+SEC+'"><b>2. ترويسة المعمل والشعار</b><label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="lblh" '+(lab().lh?'checked':'')+' style="width:18px;height:18px"><span>طباعة ترويسة المعمل في التقارير (الافتراضي: مقفول)</span></label><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="text" id="lbn" value="'+esc(lab().name||'')+'" placeholder="اسم المعمل" style="'+I+'"><input type="text" id="lbl" value="'+esc(lab().line||'')+'" placeholder="سطر فني (اختياري)" style="'+I+'"></div><textarea id="lba" placeholder="العنوان / الهاتف / الإيميل (سطرين)" rows="2" style="'+I+';margin-top:8px">'+esc(lab().addr||'')+'</textarea><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px"><span>شعار المعمل'+(lab().logo?' ✓':'')+'</span><label style="'+B+';'+S+'">اختيار صورة<input type="file" accept="image/*" data-lbf="logo" style="display:none"></label></div>'
+  +'<div style="border-top:1px dashed #d9e1f0;margin:12px 0 8px;padding-top:10px"><b style="color:#1e3a8a">كليشيه المختبر (صور جاهزة)</b><small style="color:#555;display:block;margin:4px 0 6px">صورة الهيدر بتتحط في أول كل صفحة تقرير وصورة الفوتر في آخرها — من غير ما تاخد مساحة من التقرير أو تقصّ الجداول.</small>'
+  +'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>صورة الهيدر'+(lab().hdr?' ✓':'')+'</span><label style="'+B+';'+S+'">اختيار صورة<input type="file" accept="image/*" data-lbf="hdr" style="display:none"></label></div>'
+  +'<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin:6px 0"><span>صورة الفوتر'+(lab().ftr?' ✓':'')+'</span><label style="'+B+';'+S+'">اختيار صورة<input type="file" accept="image/*" data-lbf="ftr" style="display:none"></label></div>'
+  +'<label style="display:flex;gap:10px;align-items:center;margin:8px 0"><input type="checkbox" id="lbi" '+(lab().lhImg!==false?'checked':'')+' style="width:18px;height:18px"><span>طباعة صور الهيدر والفوتر في كل صفحة تقرير</span></label>'
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><input type="number" id="lbhh" min="5" max="70" value="'+(lab().hdrH||'')+'" placeholder="ارتفاع الهيدر (مم) — تلقائي" style="'+I+'"><input type="number" id="lbff" min="5" max="70" value="'+(lab().ftrH||'')+'" placeholder="ارتفاع الفوتر (مم) — تلقائي" style="'+I+'"></div>'
+  +'<small style="color:#555;display:block;margin-top:4px">الارتفاع بالمليمتر؛ خلي عرض الصورة 210 مم أو أكبر عشان تطلع بعرض الصفحة كامل.</small></div></div>'
   
   +'<div style="'+SEC+'"><b>3. QR التحقق</b><label style="display:flex;gap:10px;align-items:center;margin:8px 0;cursor:pointer"><input type="checkbox" id="cvq" '+(o.qr?'checked':'')+' style="width:18px;height:18px"><span>إظهار QR التحقق في التقارير</span></label><small style="color:#555">الـQR بيفتح التقرير الأصلي كامل للقراءة فقط، بعلامة مطابق / معدل / مستبدل، من غير تسجيل دخول للعميل.</small></div>'
   +'<div style="'+SEC+'"><b>4. تسجيل دخول المعمل (للنشر فقط)</b><div id="cvst" style="margin:8px 0;padding:8px 10px;background:#eef1f6;border-radius:8px">'+(au.rt?'مسجّل: <bdi dir="ltr">'+esc(au.e||'')+'</bdi> <button type="button" id="cvout" style="'+B+';'+S+';min-height:30px;padding:3px 10px;margin-right:8px">خروج</button>':'غير مسجّل')+'</div>'
@@ -101,9 +110,13 @@ function panel(){
  document.body.appendChild(d);var $=function(i){return d.querySelector('#'+i)};
  $('cvx').onclick=function(){d.remove()};
  if(window.CCClients&&d.querySelector('#cc-clctl'))CCClients.mount(d.querySelector('#cc-clctl'));
- $('lblh').onchange=function(){setLab('lh',this.checked)};$('lbsg').onchange=function(){try{CCk.s('cc-sigshow',this.checked?'1':'0')}catch(e){}};$('lbst').onchange=function(){setLab('stampShow',this.checked)};
+ $('lblh').onchange=function(){setLab('lh',this.checked)};
+ if($('lbi'))$('lbi').onchange=function(){setLab('lhImg',this.checked)};
+ if($('lbhh'))$('lbhh').oninput=function(){setLab('hdrH',+this.value||0)};
+ if($('lbff'))$('lbff').oninput=function(){setLab('ftrH',+this.value||0)};$('lbsg').onchange=function(){try{CCk.s('cc-sigshow',this.checked?'1':'0')}catch(e){}};$('lbst').onchange=function(){setLab('stampShow',this.checked)};
  [['lbn','name'],['lbl','line'],['lba','addr']].forEach(function(x){$(x[0]).oninput=function(){setLab(x[1],this.value)}});
- [].forEach.call(d.querySelectorAll('[data-lbf]'),function(i){i.onchange=function(){var f=i.files[0],k=i.getAttribute('data-lbf');if(!f)return;if(f.size>1500000)return alert('الصورة كبيرة (أكتر من 1.5MB)');var r=new FileReader();r.onload=function(){setLab(k,r.result);d.remove();panel()};r.readAsDataURL(f)}});
+ [].forEach.call(d.querySelectorAll('[data-lbf]'),function(i){i.onchange=function(){var f=i.files[0],k=i.getAttribute('data-lbf');if(!f)return;if(f.size>1500000)return alert('الصورة كبيرة (أكتر من 1.5MB)');var r=new FileReader();r.onload=function(){setLab(k,r.result);
+   try{var im=new Image();im.onload=function(){if(im.naturalHeight>0)setLab(k==='hdr'?'hdrR':(k==='ftr'?'ftrR':'xR'),im.naturalWidth/im.naturalHeight);d.remove();panel()};im.onerror=function(){d.remove();panel()};im.src=r.result}catch(e){d.remove();panel()}};r.readAsDataURL(f)}});
  $('cvq').onchange=function(){setOpt('qr',this.checked)};
  var again=function(){d.remove();panel()},fail=function(e){alert('فشل الدخول: '+(e&&e.message||e))};
  $('cveb').onclick=function(){if(!cfg().configured)return alert('اضبط إعدادات Firebase أولاً');signInEmail($('cve').value.trim(),$('cvp').value).then(again,fail)};
@@ -143,5 +156,68 @@ function exportQr(res,cb){if(!res||!res.rec){alert('مفيش كيو ار للت�
 /* returning from a Google redirect (mobile / blocked popup): finish the sign-in */
 (function(){try{if(!store('cc_g_redir'))return;var C=cfg(),base='https://www.gstatic.com/firebasejs/10.12.2/';
  loadJs(base+'firebase-app-compat.js').then(function(){return loadJs(base+'firebase-auth-compat.js')}).then(function(){if(!firebase.apps.length)firebase.initializeApp({apiKey:C.apiKey,authDomain:C.projectId+'.firebaseapp.com',projectId:C.projectId});return firebase.auth().getRedirectResult()}).then(function(r){try{CCk.d('cc_g_redir')}catch(e){}if(r&&r.user){authSave({refreshToken:r.user.refreshToken,email:r.user.email})}}).catch(function(){try{CCk.d('cc_g_redir')}catch(e){}})}catch(e){}})();
+
+/* ── كليشيه المختبر: صورة هيدر وصورة فوتر جاهزين بيتطبعوا في كل صفحة تقرير ──
+   الصور بتتحط في هامش الصفحة (absolute، مش بتاخد مساحة من الفلو)، والمساحة
+   بتتحجز في CSS التقرير نفسه قبل الترقيم — فمفيش قص لجداول ومفيش صفحات زيادة. */
+var LHI_H=20, LHI_F=15;
+function lhi(){
+ var l=lab();
+ function mm(explicit,ratio,def){ if(+explicit>0) return +explicit; if(+ratio>0) return Math.round(210/(+ratio)*10)/10; return def; }
+ return {on:l.lhImg!==false, hdr:l.hdr||'', ftr:l.ftr||'',
+  h:mm(l.hdrH,l.hdrR,LHI_H), f:mm(l.ftrH,l.ftrR,LHI_F)};
+}
+function lhiCss(){
+ var x=lhi(); if(!x.on||(!x.hdr&&!x.ftr)) return '';
+ var pad=[];
+ if(x.hdr) pad.push('padding-top:'+x.h+'mm!important');
+ if(x.ftr) pad.push('padding-bottom:'+x.f+'mm!important');
+ var css='\n/* lab letterhead images (header + footer) */\n'+
+  '.page{'+pad.join(';')+';box-sizing:border-box!important}\n'+
+  '.cc-lhi{position:absolute;left:0;right:0;width:210mm;display:block;z-index:6;pointer-events:none;background:#fff;margin:0;padding:0}\n';
+ if(x.hdr) css+='.cc-lhi-h{top:0;height:'+x.h+'mm;object-fit:contain;object-position:center top}\n';
+ if(x.ftr) css+='.cc-lhi-f{bottom:0;height:'+x.f+'mm;object-fit:contain;object-position:center bottom}\n';
+ return css;
+}
+function lhiHtml(){
+ var x=lhi(); if(!x.on) return '';
+ return (x.hdr?'<img class="cc-lhi cc-lhi-h" src="'+x.hdr+'" alt="">':'')+
+        (x.ftr?'<img class="cc-lhi cc-lhi-f" src="'+x.ftr+'" alt="">':'');
+}
+function bsLhiCss(){
+ var x=lhi(); if(!x.on||(!x.hdr&&!x.ftr)) return '';
+ var s='#bs-rep{position:relative}';
+ s+='.cc-lhi{position:absolute;left:0;width:100%;object-fit:contain;background:#fff;z-index:5}';
+ if(x.hdr) s+='.cc-lhi-h{top:0;height:'+x.h+'mm}';
+ if(x.ftr) s+='.cc-lhi-f{bottom:0;height:'+x.f+'mm}';
+ var pt=x.hdr?('padding-top:'+(16+x.h)+'mm!important;'):'', pb=x.ftr?('padding-bottom:'+(16+x.f)+'mm!important;'):'';
+ s+='@media print{#bs-rep{'+pt+pb+'}.cc-lhi{position:fixed;left:0;width:210mm;height:auto}';
+ if(x.hdr) s+='.cc-lhi-h{top:0;height:'+x.h+'mm}';
+ if(x.ftr) s+='.cc-lhi-f{bottom:0;height:'+x.f+'mm}';
+ s+='}';
+ return s;
+}
+function lhiImgs(){
+ try{var x=lhi(); if(!x.on) return '';
+  return (x.hdr?'<img class="cc-lhi cc-lhi-h" src="'+x.hdr+'" alt="">':'')+(x.ftr?'<img class="cc-lhi cc-lhi-f" src="'+x.ftr+'" alt="">':'');
+ }catch(e){return ''}
+}
+function lhiApply(html){
+ try{var add=lhiHtml();if(!add)return html;return String(html).split('<div class="page">').join('<div class="page">'+add)}catch(e){return html}
+}
+/* نمدد CSS التقارير نفسه (قبل الترقيم) عشان المساحة تتحجز والجداول متتقصّش */
+function lhiPatch(){
+ var R=window.CCReport;
+ if(!R||typeof R.css!=='function'||R.__lhi) return !!R&&!!R.__lhi;
+ var base=R.css, baseDoc=R.doc;
+ R.css=function(st,fb){var out=base.call(R,st,fb);try{out+=lhiCss()}catch(e){}return out};
+ if(typeof baseDoc==='function'){
+  R.doc=function(st,pages,fb){var out=baseDoc.call(R,st,pages,fb);try{var x=lhiCss();if(x)out=String(out).replace('</head>','<style>'+x+'</style></head>')}catch(e){}return out};
+ }
+ R.__lhi=1;return true;
+}
+lhiPatch();
+try{if(!window.CCReport){document.addEventListener('DOMContentLoaded',lhiPatch);window.addEventListener('load',lhiPatch)}}catch(e){}
+
 window.CCVer={getToken:getToken,signInGoogle:signInGoogle,exportQr:exportQr,wrap:wrap,wrapBS:wrapBS,publish:publish,statusText:statusText,panel:panel,sha256:sha256,cfg:cfg,signedIn:signedIn,lastRec:lastRec,signInEmail:signInEmail,verifyUrl:verifyUrl,qrData:qrData,opts:opts};
 })();

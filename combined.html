@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>التقرير المجمع | ConcreteCraft</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1a2230;color:#e2e8f0;font-family:Cairo,system-ui,sans-serif}
+.wrap{display:flex;min-height:100vh}
+.side{width:210px;background:#202a3a;border-left:1px solid #334155;padding:14px 10px;flex:none}
+.side b{display:block;font-size:15px;margin-bottom:2px}.side small{color:#94a3b8;font-size:11px}
+.side a{display:block;padding:9px 10px;border-radius:8px;color:#cbd5e1;text-decoration:none;margin-top:4px;font-size:14px}
+.side a.on{background:#2f3b52;color:#fff;font-weight:700}
+.side h6{margin:14px 0 4px;color:#94a3b8;font-size:11px}
+main{flex:1;padding:16px;min-width:0}
+h1{font-size:20px;margin:0 0 4px}
+.sub{color:#94a3b8;font-size:12.5px;margin-bottom:14px}
+.card{background:#243044;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#94a3b8;font-weight:700}
+select,input[type=text]{background:#1e293b;color:#e2e8f0;border:1px solid #475569;border-radius:8px;padding:6px 9px;font:600 13px Cairo,system-ui}
+.btn{border:1px solid #3b82f6;background:rgba(59,130,246,.15);color:#93c5fd;border-radius:8px;padding:7px 15px;font:700 13px Cairo,system-ui;cursor:pointer}
+.btn.p{background:#3b82f6;color:#fff}
+.btn.g{background:#0f766e;border-color:#0f766e;color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#3b82f6;color:#fff;padding:7px;text-align:right;font-weight:700}
+td{padding:7px;border-bottom:1px solid #334155}
+tr.off td{opacity:.55}
+.pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800;border:1px solid}
+.pill.ok{background:rgba(16,185,129,.12);color:#34d399;border-color:rgba(16,185,129,.35)}
+.pill.no{background:rgba(148,163,184,.12);color:#94a3b8;border-color:rgba(148,163,184,.3)}
+.pill.src{background:rgba(59,130,246,.12);color:#93c5fd;border-color:rgba(59,130,246,.35)}
+.std{color:#93c5fd;font:700 11.5px ui-monospace,monospace;direction:ltr}
+.hint{font-size:11.5px;color:#94a3b8;line-height:1.8}
+#cr-msg{font-size:12px;color:#93c5fd}
+#cr-frames{position:fixed;left:-9999px;top:0;width:900px;height:1200px;overflow:hidden}
+@media(max-width:800px){.side{display:none}.wrap{display:block}main{padding:10px}td,th{font-size:12px;padding:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="side" id="sd"></nav>
+  <main>
+    <h1>التقرير المجمع</h1>
+    <div class="sub">تقرير واحد فيه التقارير النهائية للتبويبات اللي تعلّم عليها — كل تبويب فيه بيانات تقريره النهائي بيطلع جوه التقرير المجمع، وتقدر تشيل أي اختبار قبل الطباعة.</div>
+
+    <div class="card">
+      <div class="row">
+        <label class="f">نمط التقرير
+          <select id="cr-style">
+            <option value="color">Color</option>
+            <option value="classic">Classic</option>
+            <option value="modern">Modern</option>
+            <option value="formal">Formal</option>
+          </select>
+        </label>
+        <label class="f">التوقيعات
+          <select id="cr-sig"><option value="1">تظهر</option><option value="0">من غير توقيعات</option></select>
+        </label>
+        <label class="f">ملاحظات التقرير
+          <input type="text" id="cr-rem" placeholder="اختياري — تطلع في كل تقرير" style="min-width:230px">
+        </label>
+      </div>
+      <div class="row">
+        <button class="btn" id="cr-all">تحديد الكل</button>
+        <button class="btn" id="cr-none">مسح التحديد</button>
+        <button class="btn" id="cr-refresh">تحديث الحالة</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <table>
+        <thead><tr><th style="width:44px">تقرير</th><th>الاختبار</th><th>المواصفة</th><th>البيانات</th></tr></thead>
+        <tbody id="cr-list"></tbody>
+      </table>
+      <div class="hint" style="margin-top:10px">«فيها بيانات» معناها إن التبويب فيه قراءات محفوظة على الجهاز ده (أو على عينة في السجل). التبويبات اللي فيها بيانات بتتعلّم لوحدها.</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <button class="btn g" id="cr-print">تجهيز وطباعة التقرير المجمع</button>
+        <button class="btn" id="cr-preview">معاينة</button>
+        <span id="cr-msg"></span>
+      </div>
+    </div>
+  </main>
+</div>
+<div id="cr-frames"></div>
+
+<script src="assets/cckeys.js"></script>
+<script src="assets/nav.js"></script>
+<script>
+(function () {
+  'use strict';
+  var TESTS = [
+    ['c136', 'التحليل المنخلي', 'C136'],
+    ['c127', 'الكثافة النوعية — خشن', 'C127'],
+    ['c128', 'الكثافة النوعية — ناعم', 'C128'],
+    ['c29', 'الكثافة الظاهرية', 'C29'],
+    ['c88', 'الأصالة', 'C88'],
+    ['c142', 'كتل الطين والجزيئات الهشة', 'C142'],
+    ['c117', 'المواد الأنعم من #200', 'C117'],
+    ['c131', 'التآكل — لوس أنجلوس', 'C131'],
+    ['d2419', 'المكافئ الرملي', 'D2419'],
+    ['d4791', 'الجزيئات المفلطحة', 'D4791'],
+    ['c40', 'الشوائب العضوية', 'C40'],
+    ['tech', 'ورقة متابعة الفني', 'TECH'],
+    ['c39', 'مقاومة الانضغاط', 'C39'],
+    ['cubes', 'مقاومة المكعبات', 'EN 12390-3'],
+    ['mix', 'تصميم الخلطة ACI', 'ACI'],
+    ['bs', 'تصميم الخلطة BS', 'BS']
+  ];
+  var RAW = /^(c127|c128|c29|c131|c117|c142|c88|d2419|d4791)$/;
+  var KEY = { c136: 'cc-c136', cubes: 'cc-cubes', tech: 'cc-tech', c39: 'cc-c39', c40: 'cc-c40-res', bs: 'cc-bs' };
+  var $ = function (id) { return document.getElementById(id); };
+  function j(k, d) { try { var v = JSON.parse(CCk.g(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function nonEmpty(v) { return v != null && String(v).trim() !== ''; }
+
+  function hasData(t) {
+    var raw = j('cc-raw', {});
+    if (RAW.test(t)) {
+      var e = raw[t];
+      return !!(e && e.all && e.all.some(nonEmpty));
+    }
+    if (t === 'c136') { var g = j('cc-c136', null); return !!(g && g.std && g.std.some(function (x) { return x && (nonEmpty(x.orig) || nonEmpty(x.dry) || (x.cum && x.cum.some(nonEmpty))); })); }
+    if (t === 'cubes') { var c = j('cc-cubes', null); return !!(c && c.rows && c.rows.length); }
+    if (t === 'c39') { var c2 = j('cc-c39', null); return !!(c2 && c2.rows && c2.rows.length); }
+    if (t === 'tech') { var tc = j('cc-tech', null); return !!(tc && JSON.stringify(tc).length > 40); }
+    if (t === 'c40') { return nonEmpty(j('cc-c40-res', null)); }
+    if (t === 'bs') { var b = j('cc-bs', null); return !!(b && JSON.stringify(b).length > 40); }
+    var arr = j('cc-samples', []);
+    return Array.isArray(arr) && arr.some(function (s) { return s && s.f && s.f[t]; });
+  }
+
+  var chosen = {};
+  function render() {
+    $('cr-list').innerHTML = TESTS.map(function (t) {
+      var ok = hasData(t[0]);
+      if (chosen[t[0]] === undefined) chosen[t[0]] = ok;
+      var on = !!chosen[t[0]];
+      return '<tr class="' + (on ? '' : 'off') + '">' +
+        '<td><input type="checkbox" data-t="' + t[0] + '"' + (on ? ' checked' : '') + '></td>' +
+        '<td>' + t[1] + '</td>' +
+        '<td class="std">' + t[2] + '</td>' +
+        '<td><span class="pill ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'فيها بيانات' : 'فاضية') + '</span></td></tr>';
+    }).join('');
+    [].forEach.call($('cr-list').querySelectorAll('input[type=checkbox]'), function (b) {
+      b.onchange = function () { chosen[b.getAttribute('data-t')] = b.checked; render(); };
+    });
+  }
+
+  function ctxFor() {
+    var sig = j('cc-sig', {}) || {};
+    return {
+      hideNo: true,
+      docNo: '',
+      remarks: $('cr-rem').value || '',
+      sig: ($('cr-sig').value === '1' ? sig : Object.assign({}, sig, { imgs: ['', '', ''] })),
+      fontBase: new URL('assets/fonts', location.href).href
+    };
+  }
+
+  /* تقرير تبويب واحد: نفتح الصفحة في إطار مخفي ونسألها هي عن تقريرها النهائي */
+  function buildOne(t, style, ctx, cb) {
+    var fr = document.createElement('iframe');
+    fr.style.cssText = 'position:absolute;left:-9999px;top:0;width:900px;height:1200px;border:0';
+    fr.src = t + '.html';
+    var done = false;
+    function finish(html) {
+      if (done) return; done = true;
+      try { fr.remove(); } catch (e) {}
+      cb(html || null);
+    }
+    fr.onload = function () {
+      setTimeout(function () {
+        var w;
+        try { w = fr.contentWindow; } catch (e) { return finish(null); }
+        if (!w || !w.CCLive || !w.CCLive.extract || !w.CCLive.render) return finish(null);
+        var data;
+        try { data = w.CCLive.extract(); } catch (e) { return finish(null); }
+        var has = false;
+        try {
+          has = !!(data && data.blocks && data.blocks.some(function (b) {
+            return (b.rows && b.rows.length) || nonEmpty(b.text) || (b.items && b.items.length);
+          }));
+        } catch (e) {}
+        if (!has) return finish(null);
+        try {
+          w.CCLive.render(style, data, ctx, function (html) {
+            if (!html) return finish(null);
+            /* نفس مسار نافذة التقرير: كليشيه المختبر + QR التحقق */
+            try {
+              if (w.CCVer && typeof w.CCVer.wrap === 'function') {
+                var wr = w.CCVer.wrap(html);
+                if (wr && wr.html) html = wr.html;
+              }
+            } catch (e) {}
+            finish(html);
+          });
+        } catch (e) { finish(null); }
+      }, 700);
+    };
+    setTimeout(function () { finish(null); }, 12000);
+    $('cr-frames').appendChild(fr);
+  }
+
+  /* دمج تقارير التبويبات في مستند واحد */
+  function merge(docs) {
+    var css = [], bodies = [];
+    docs.forEach(function (h) {
+      var d = new DOMParser().parseFromString(h, 'text/html');
+      [].forEach.call(d.querySelectorAll('style'), function (s) { css.push(s.textContent); });
+      bodies.push('<div class="cc-cr-sec">' + d.body.innerHTML + '</div>');
+    });
+    return '<!doctype html><html><head><meta charset="utf-8"><style>' + css.join('\n') + '</style>' +
+      '<style>@page{size:A4;margin:0}html,body{margin:0;padding:0;background:#fff}' +
+      '.cc-cr-sec{break-before:page;page-break-before:always}' +
+      '.cc-cr-sec:first-child{break-before:auto;page-break-before:auto}</style></head><body>' + bodies.join('') + '</body></html>';
+  }
+
+  function run(previewOnly) {
+    var list = TESTS.filter(function (t) { return chosen[t[0]]; }).map(function (t) { return t[0]; });
+    if (!list.length) { $('cr-msg').textContent = 'علّم على اختبار واحد على الأقل'; return; }
+    var style = $('cr-style').value, ctx = ctxFor();
+    $('cr-print').disabled = true; $('cr-preview').disabled = true;
+    var docs = [], i = 0, skipped = [];
+    function next() {
+      if (i >= list.length) {
+        $('cr-print').disabled = false; $('cr-preview').disabled = false;
+        if (!docs.length) { $('cr-msg').textContent = 'مفيش تقارير جاهزة — التبويبات المعلّمة مفيهاش بيانات'; return; }
+        var html = merge(docs);
+        $('cr-msg').textContent = docs.length + ' تقرير في التقرير المجمع' + (skipped.length ? ' · اتجاهل: ' + skipped.join('، ') : '');
+        if (previewOnly) {
+          var fr = document.createElement('iframe');
+          fr.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;border:0;background:#fff;z-index:9999';
+          fr.srcdoc = html;
+          var close = document.createElement('button');
+          close.textContent = 'إغلاق المعاينة';
+          close.style.cssText = 'position:fixed;top:10px;left:10px;z-index:10000;background:#b91c1c;color:#fff;border:0;border-radius:8px;padding:8px 14px;font:700 13px Cairo,sans-serif;cursor:pointer';
+          close.onclick = function () { fr.remove(); close.remove(); };
+          document.body.appendChild(fr); document.body.appendChild(close);
+          return;
+        }
+        var pf = document.createElement('iframe');
+        pf.style.cssText = 'position:fixed;left:-9999px;top:0;width:900px;height:1200px;border:0';
+        document.body.appendChild(pf);
+        pf.onload = function () {
+          try { pf.contentWindow.focus(); pf.contentWindow.print(); } catch (e) {}
+          setTimeout(function () { pf.remove(); }, 60000);
+        };
+        pf.srcdoc = html;
+        return;
+      }
+      var t = list[i++];
+      $('cr-msg').textContent = 'بيتجهز: ' + t + ' (' + i + ' من ' + list.length + ')';
+      buildOne(t, style, ctx, function (html) {
+        if (html) docs.push(html); else skipped.push(t);
+        next();
+      });
+    }
+    next();
+  }
+
+  $('cr-all').onclick = function () { TESTS.forEach(function (t) { chosen[t[0]] = true; }); render(); };
+  $('cr-none').onclick = function () { TESTS.forEach(function (t) { chosen[t[0]] = false; }); render(); };
+  $('cr-refresh').onclick = function () { TESTS.forEach(function (t) { delete chosen[t[0]]; }); render(); };
+  $('cr-print').onclick = function () { run(false); };
+  $('cr-preview').onclick = function () { run(true); };
+  render();
+})();
+</script>
+</body>
+</html>

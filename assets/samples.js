@@ -156,6 +156,22 @@
     if (g >= n) return 'done';
     return g ? 'test' : 'recv';
   }
+  /* علامة صورة الفورمة المعلّقة بالعينة (صورة لكل تبويب لوحده) */
+  function phChip(code) {
+    try {
+      if (!window.CCPHOTO || !CCPHOTO.count) return '';
+      var n = CCPHOTO.count(code);
+      if (!n) return '';
+      return ' <span class="sr-phchip" title="صور الفورمة المعلّقة — اضغط للعرض" onclick="event.stopPropagation();CCPHOTO.viewSample(\'' + esc(code) + '\')">صورة ' + n + '</span>';
+    } catch (e) { return ''; }
+  }
+  function phBtn(code, tab) {
+    try {
+      if (!window.CCPHOTO || !CCPHOTO.has) return '';
+      if (!CCPHOTO.has(code, tab)) return '';
+      return '<button class="sr-btn o" onclick="CCPHOTO.view(\'' + esc(code) + '\',\'' + tab + '\')">صورة الفورمة</button> ';
+    } catch (e) { return ''; }
+  }
   function stChip(s) { var x = STATE[sampleState(s)]; return '<span class="sr-chip" style="color:' + x.color + ';border-color:' + x.color + '55;background:' + x.color + '18">' + x.label + '</span>'; }
   function pill(k) { return k === 'ok' ? '<span class="sr-pill ok">محسوب</span>' : (k === 'miss' ? '<span class="sr-pill miss">ناقص</span>' : '<span class="sr-pill na">مش مطلوب</span>'); }
   function testsPills(s) {
@@ -268,7 +284,7 @@
     var c = kpis(), list = rows();
     var trs = list.map(function (s) {
       return '<tr onclick="SR.open(\'' + s.id + '\')">' +
-        '<td><b class="sr-code">' + esc(s.code) + '</b>' + (s.id === curId() ? ' <span class="sr-cur">مفتوحة</span>' : '') + '</td>' +
+        '<td><b class="sr-code">' + esc(s.code) + '</b>' + (s.id === curId() ? ' <span class="sr-cur">مفتوحة</span>' : '') + phChip(s.code) + '</td>' +
         '<td>' + fmtDate(s.date) + '</td>' +
         '<td>' + esc(s.client || '—') + '<div class="sr-sub">' + esc(s.project || '') + '</div></td>' +
         '<td>' + testsPills(s) + '<div class="sr-bar"><i style="width:' + progress(s) + '%"></i></div>' +
@@ -312,7 +328,7 @@
   function cards(list) {
     return '<div class="sr-cards">' + (list.map(function (s) {
       return '<div class="sr-c" onclick="SR.open(\'' + s.id + '\')">' +
-        '<div class="sr-c-h"><b class="sr-code">' + esc(s.code) + '</b>' + stChip(s) + '</div>' +
+        '<div class="sr-c-h"><b class="sr-code">' + esc(s.code) + '</b>' + phChip(s.code) + stChip(s) + '</div>' +
         '<div class="sr-c-r"><span>' + fmtDate(s.date) + '</span><span>' + esc(s.client || '—') + '</span></div>' +
         '<div class="sr-c-r"><span>' + esc(s.project || '') + '</span></div>' +
         '<div class="sr-c-t">' + testsPills(s) + '</div>' +
@@ -334,7 +350,7 @@
     var rowsHtml = TESTS.filter(function (t) { return testIn(s, t[0]); }).map(function (t) {
       var rec = (s.f || {})[t[0]];
       var st = rec ? '<span class="sr-pill ok">محسوب</span><div class="sr-sub">' + fmtTime(rec.u) + '</div>' : '<span class="sr-pill miss">ناقص</span>';
-      var act = '<button class="sr-btn p" onclick="SR.openTest(\'' + s.id + '\',\'' + t[0] + '\')">' + (rec ? 'فتح القراءات' : 'بدء الإدخال') + '</button>' +
+      var act = phBtn(s.code, t[0]) + '<button class="sr-btn p" onclick="SR.openTest(\'' + s.id + '\',\'' + t[0] + '\')">' + (rec ? 'فتح القراءات' : 'بدء الإدخال') + '</button>' +
         (rec ? ' <button class="sr-btn d" onclick="SR.clearTest(\'' + s.id + '\',\'' + t[0] + '\')">مسح</button>' : '');
       return '<tr><td>' + t[1] + '</td><td class="sr-std">' + t[2] + '</td><td>' + st + '</td><td class="sr-act">' + act + '</td></tr>';
     }).join('');
