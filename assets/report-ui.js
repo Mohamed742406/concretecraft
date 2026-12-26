@@ -47,7 +47,7 @@ window.CC_report=function(opts){opts=opts||{};var tx=T[L()],style=ls('cc-style',
   var html='',cur=null;function qs(){var e=d.querySelector('#rq');if(e&&window.CCVer)e.textContent=CCVer.statusText(cur)}
   function draw(){var pe0=$('rlf');if(pe0&&style!=='labform')pe0.innerHTML='';$('rf').srcdoc='<body style="font-family:Arial;padding:30px;color:#555">'+tx.loading+'</body>';
     var ctx={age:curAge(),hideNo:!$('rn').checked,docNo:opts.docNo||docNo(),remarks:$('rr').value,lang:(opts.langs?rlang:undefined),sig:(ls('cc-sigshow','0')==='1'?S:Object.assign({},S,{imgs:['','','']})),fontBase:new URL('assets/fonts',location.href).href};
-    var done=function(h,e){if(!h){$('rf').srcdoc='<body style="padding:30px;color:#b91c1c">Report error: '+(e&&e.message||e)+'</body>';return}var V=window.CCVer?CCVer.wrap(h):{html:h,rec:null};cur=V;html=V.html;$('rf').srcdoc=V.html;qs()};
+    var done=function(h,e){if(!h){$('rf').srcdoc='<body style="padding:30px;color:#b91c1c">Report error: '+(e&&e.message||e)+'</body>';return}var V=(!window.CCVer)?{html:h,rec:null}:(style==='labform'&&CCVer.wrapQrOnly)?CCVer.wrapQrOnly(h):CCVer.wrap(h);cur=V;html=V.html;$('rf').srcdoc=V.html;qs()};
     if(style==='labform'&&window.CCLab&&!opts.build){var pe=$('rlf');if(pe&&!pe.firstChild)window.CCLab.panel(pe,draw);window.CCLab.build(ctx,done)}else if(opts.build)opts.build(style,ctx,done);else{var data=CCLive.extract();CCLive.render(style,data,ctx,done)}}
   $('rn').onchange=function(){lw('cc-hideno',$('rn').checked?'0':'1');draw()};
   $('rc').onclick=function(){d.remove()};$('rqd').onclick=function(){if(window.CCVer)CCVer.exportQr(cur,qs)};$('rqs').onclick=function(){if(window.CCVer)CCVer.panel()};

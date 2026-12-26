@@ -1,0 +1,62 @@
+/* ConcreteCraft color palettes: navy (current, default) + light + sage + gold, each with day and night.
+   Screen only — printing and reports are untouched. Loaded by skin.js right after skin-tokens.css,
+   and by palette.js on the standalone module pages. */
+/* Rule of thumb (محمد): the colour lives in borders, buttons and headings — never in large tinted backgrounds.
+   So every palette keeps a neutral page background and only tints the accent, borders and headings. */
+
+@media screen{
+
+/* ---------- 1. navy = the current palette, no overrides ---------- */
+
+/* ---------- 2. light: white / light grey, dark text, same blue accent ---------- */
+html.light[data-ccp="light"]{--background:220 24% 97%;--foreground:222 26% 12%;--card:0 0% 100%;--card-foreground:222 26% 12%;--popover:0 0% 100%;--popover-foreground:222 26% 12%;--primary:221 90% 50%;--primary-foreground:0 0% 100%;--accent:221 90% 50%;--accent-foreground:0 0% 100%;--secondary:220 22% 96%;--secondary-foreground:222 18% 28%;--muted:220 22% 96%;--muted-foreground:220 10% 40%;--border:220 18% 88%;--input:220 18% 88%;--ring:221 90% 50%;--success:142 72% 26%;--fld:0 0% 100%;--fb:220 17% 84%;--side:220 26% 97%;--okbg:146 44% 94%;--okb:142 43% 80%}
+html.light[data-ccp="light"]{--sh1c:rgba(20,32,64,.10);--sh2c:rgba(20,32,64,.07);--hic:rgba(255,255,255,.95)}
+html.dark[data-ccp="light"]{--background:220 18% 13%;--foreground:220 22% 96%;--card:220 16% 18%;--card-foreground:220 22% 96%;--popover:220 16% 18%;--popover-foreground:220 22% 96%;--primary:217 95% 68%;--primary-foreground:220 49% 8%;--accent:217 95% 68%;--accent-foreground:220 49% 8%;--secondary:220 16% 16%;--secondary-foreground:220 16% 82%;--muted:220 16% 16%;--muted-foreground:220 12% 64%;--border:220 14% 27%;--input:220 14% 27%;--ring:217 95% 68%;--success:142 69% 58%;--fld:220 18% 13%;--fb:220 20% 8%;--side:220 18% 12%;--okbg:153 30% 17%;--okb:150 34% 26%}
+html.dark[data-ccp="light"]{--sh1c:rgba(0,0,0,.55);--sh2c:rgba(0,0,0,.35);--hic:rgba(255,255,255,.06)}
+
+/* ---------- 3. sage / زيتي باهت: muted olive accent on a neutral page ---------- */
+html.light[data-ccp="sage"]{--background:60 10% 97%;--foreground:75 10% 14%;--card:0 0% 100%;--card-foreground:75 10% 14%;--popover:0 0% 100%;--popover-foreground:75 10% 14%;--primary:95 20% 33%;--primary-foreground:0 0% 100%;--accent:95 20% 33%;--accent-foreground:0 0% 100%;--secondary:60 12% 95%;--secondary-foreground:75 8% 26%;--muted:60 12% 95%;--muted-foreground:70 7% 40%;--border:70 12% 85%;--input:70 12% 85%;--ring:95 20% 33%;--success:120 32% 30%;--fld:0 0% 100%;--fb:70 12% 80%;--side:60 12% 95%;--okbg:100 20% 94%;--okb:100 18% 80%}
+html.light[data-ccp="sage"]{--sh1c:rgba(50,55,35,.10);--sh2c:rgba(50,55,35,.07);--hic:rgba(255,255,255,.95)}
+html.dark[data-ccp="sage"]{--background:80 5% 13%;--foreground:75 8% 93%;--card:80 5% 18%;--card-foreground:75 8% 93%;--popover:80 5% 18%;--popover-foreground:75 8% 93%;--primary:92 17% 64%;--primary-foreground:90 40% 8%;--accent:92 17% 64%;--accent-foreground:90 40% 8%;--secondary:80 5% 16%;--secondary-foreground:75 7% 80%;--muted:80 5% 16%;--muted-foreground:75 6% 64%;--border:80 6% 27%;--input:80 6% 27%;--ring:92 17% 64%;--success:110 22% 60%;--fld:80 5% 12%;--fb:80 7% 8%;--side:80 5% 12%;--okbg:100 10% 17%;--okb:100 10% 26%}
+html.dark[data-ccp="sage"]{--sh1c:rgba(0,0,0,.55);--sh2c:rgba(0,0,0,.35);--hic:rgba(255,255,255,.06)}
+
+/* ---------- 4. gold / ذهبي على أسود: near-black page, gold accent, off-white text ---------- */
+html.dark[data-ccp="gold"]{--background:30 5% 9%;--foreground:40 6% 89%;--card:30 5% 13%;--card-foreground:40 6% 89%;--popover:30 5% 13%;--popover-foreground:40 6% 89%;--primary:42 56% 56%;--primary-foreground:32 45% 8%;--accent:42 56% 56%;--accent-foreground:32 45% 8%;--secondary:30 5% 11%;--secondary-foreground:40 5% 80%;--muted:30 5% 11%;--muted-foreground:40 5% 64%;--border:30 6% 22%;--input:30 6% 22%;--ring:42 56% 56%;--success:95 35% 58%;--fld:30 5% 8%;--fb:30 7% 5%;--side:30 5% 8%;--okbg:40 12% 14%;--okb:40 12% 22%}
+html.dark[data-ccp="gold"]{--sh1c:rgba(0,0,0,.65);--sh2c:rgba(0,0,0,.45);--hic:rgba(255,255,255,.05)}
+html.light[data-ccp="gold"]{--background:40 14% 97%;--foreground:30 8% 13%;--card:0 0% 100%;--card-foreground:30 8% 13%;--popover:0 0% 100%;--popover-foreground:30 8% 13%;--primary:38 58% 32%;--primary-foreground:0 0% 100%;--accent:38 58% 32%;--accent-foreground:0 0% 100%;--secondary:40 14% 95%;--secondary-foreground:30 7% 25%;--muted:40 14% 95%;--muted-foreground:35 6% 40%;--border:40 13% 84%;--input:40 13% 84%;--ring:38 58% 32%;--success:120 28% 30%;--fld:0 0% 100%;--fb:40 13% 80%;--side:40 14% 95%;--okbg:45 22% 94%;--okb:45 20% 80%}
+html.light[data-ccp="gold"]{--sh1c:rgba(70,55,25,.10);--sh2c:rgba(70,55,25,.07);--hic:rgba(255,255,255,.95)}
+
+/* ---------- pages with their own light palette (mixcalib, mixengine) ---------- */
+html[data-ccp="light"]{--navy:#1d4ed8;--bg:#f4f6f9;--card:#fff;--line:#dde4ee;--txt:#1b2430;--mut:#5b6675}
+html[data-ccp="sage"]{--navy:#4a5537;--bg:#f6f6f3;--card:#fff;--line:#e2e2da;--txt:#1c1f18;--mut:#5f6358}
+html[data-ccp="gold"]{--navy:#8a6a1f;--bg:#faf7f0;--card:#fff;--line:#e9e1d0;--txt:#1e1a14;--mut:#6b6355}
+
+/* ---------- palette switcher (header + phone drawer) ---------- */
+.cc-pal{display:inline-flex;align-items:center;gap:3px;background:hsl(var(--fld));border:1px solid hsl(var(--fb));border-radius:999px;padding:3px;box-shadow:inset 0 2px 4px var(--sh1c)}
+.cc-pal button{display:grid;place-items:center;width:24px;height:26px;padding:0;border-radius:999px;background:transparent;border:0;cursor:pointer}
+.cc-pal button i{display:block;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.22);transition:width .12s,height .12s}
+.cc-pal button.on{background:hsl(var(--card));box-shadow:0 1px 3px var(--sh2c),0 0 0 1px hsl(var(--border))}
+.cc-pal button.on i{width:17px;height:17px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3),0 0 0 2px hsl(var(--primary)/.35)}
+.cc-pal button[data-p="navy"] i{background:linear-gradient(135deg,#3b82f6,#1e3a8a)}
+.cc-pal button[data-p="light"] i{background:linear-gradient(135deg,#ffffff,#c7d2e0)}
+.cc-pal button[data-p="sage"] i{background:linear-gradient(135deg,#8d9a70,#4a5537)}
+.cc-pal button[data-p="gold"] i{background:linear-gradient(135deg,#e6c25f,#8a6a1f)}
+html[data-ccl] .cc-side .cc-ctl-m .cc-pal{background:hsl(var(--fld))}
+
+
+/* the page's own primary button (.sr-btn.p) and blue utility bits follow the chosen palette */
+html[data-ccp] .sr-btn.p{background:hsl(var(--primary))!important;color:hsl(var(--primary-foreground))!important;border-color:hsl(var(--primary))!important}
+html[data-ccp] .sr-btn.p:hover{filter:brightness(1.06)}
+html[data-ccp] .bg-blue-500,html[data-ccp] .bg-blue-600,html[data-ccp] .bg-blue-700{background-color:hsl(var(--primary))!important;color:hsl(var(--primary-foreground))!important}
+html[data-ccp] .text-blue-400,html[data-ccp] .text-blue-500,html[data-ccp] .text-blue-600{color:hsl(var(--primary))!important}
+html[data-ccp] .border-blue-500,html[data-ccp] .border-blue-600{border-color:hsl(var(--primary))!important}
+
+/* keep the header on one line at 1280 with the extra control in it */
+@media (min-width:769px){
+  html[data-ccl] .cc-main>header>div{gap:3px!important}
+  .cc-pal{gap:1px;padding:1px}
+  .cc-pal button{width:19px;height:24px}
+  .cc-pal button i{width:12px;height:12px}
+  .cc-pal button.on i{width:14px;height:14px}
+}
+}

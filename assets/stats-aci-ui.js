@@ -14,6 +14,73 @@ root.innerHTML='<div class="glass-card p-4 mb-4"><h2 class="text-base font-bold 
 '<div id="as-out"></div>';
 function parse(){return (document.getElementById('as-data').value.match(/[0-9]+(?:[.,][0-9]+)?/g)||[]).map(function(x){return parseFloat(x.replace(',','.'))}).filter(isFinite);}
 function card(t,en,v,u,cls){return '<div class="glass-card p-3 text-center"><div class="text-[10px] text-muted-foreground">'+t+'<br><span class="font-mono">'+en+'</span></div><div class="text-lg font-bold font-mono '+(cls||'')+'">'+v+'</div><div class="text-[10px] text-muted-foreground font-mono">'+(u||'')+'</div></div>';}
+
+/* ---- charts (drawing only): strength vs age from the C39 results this tab imports, plus a histogram of the
+   results already typed above. The strength helpers below are copied verbatim from assets/c39.js so the numbers
+   match that page exactly; nothing here recomputes or repeats the ACI statistics above. ---- */
+function num(x){var v=parseFloat(String(x==null?'':x).replace(',','.'));return isFinite(v)?v:NaN}
+var LDT=[[1.00,0.87],[1.25,0.93],[1.50,0.96],[1.75,0.98]];
+function mv(x){var v=num(x);return isFinite(v)&&v>0?v:NaN;}
+function Dm(r){var a=mv(r.d1),b=mv(r.d2);return isFinite(a)&&isFinite(b)?(a+b)/2:num(r.dia);}
+function Lm(r){var a=mv(r.h1),b=mv(r.h2),c=mv(r.h3);return isFinite(a)&&isFinite(b)&&isFinite(c)?(a+b+c)/3:num(r.len);}
+function area(r){var d=Dm(r);return Math.PI/4*d*d;}
+function strength(r){var l=num(r.load);return isFinite(l)&&l>0?l*1000/area(r):NaN;}
+function ld(r){var L=Lm(r),D=Dm(r);return isFinite(L)&&L>0&&D>0?L/D:NaN;}
+function corr(r){var x=ld(r);if(!isFinite(x)||x>=1.75)return 1;if(x<1.0)return 1;for(var i=0;i<LDT.length-1;i++){if(x<=LDT[i+1][0]){var a=LDT[i],b=LDT[i+1];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);}}return 1;}
+function sv(r){var s=strength(r);return isFinite(s)?s*corr(r):NaN;}
+function c39pts(){
+ var d=null;try{d=JSON.parse(CCk.g('cc-c39')||'null')}catch(e){}
+ if(!d||!Array.isArray(d.rows))return[];
+ var by={};d.rows.forEach(function(r){var x=sv(r),ag=num(r.age);if(!isFinite(x)||!isFinite(ag)||ag<=0)return;(by[ag]=by[ag]||[]).push(x)});
+ return Object.keys(by).map(Number).sort(function(a,b){return a-b}).map(function(ag){return{age:ag,v:S.mean(by[ag]),n:by[ag].length}});
+}
+function svgAge(pts){
+ var W=540,H=210,PL=44,PB=28,PT=16,PR=12;
+ var xs=pts.map(function(p){return p.age}),ys=pts.map(function(p){return p.v});
+ var x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs);if(x1===x0){x0=Math.max(0,x0-1);x1=x1+1}
+ var y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys),pad=(y1-y0)*0.18||1;y0=Math.max(0,y0-pad);y1=y1+pad;
+ function X(v){return PL+(v-x0)/(x1-x0)*(W-PL-PR)}
+ function Y(v){return H-PB-(v-y0)/(y1-y0)*(H-PB-PT)}
+ var g='',i;
+ for(i=0;i<=4;i++){var vv=y0+(y1-y0)*i/4,yy=Y(vv);
+  g+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+yy+'" y2="'+yy+'" stroke="hsl(var(--border))" stroke-width="1"/>'+
+     '<text x="'+(PL-6)+'" y="'+(yy+3)+'" text-anchor="end" font-size="9" fill="hsl(var(--muted-foreground))">'+vv.toFixed(1)+'</text>';}
+ g+='<polyline fill="none" stroke="hsl(var(--primary))" stroke-width="2" stroke-linejoin="round" points="'+pts.map(function(p){return X(p.age).toFixed(1)+','+Y(p.v).toFixed(1)}).join(' ')+'"/>';
+ pts.forEach(function(p){g+='<circle cx="'+X(p.age).toFixed(1)+'" cy="'+Y(p.v).toFixed(1)+'" r="3.4" fill="hsl(var(--primary))"/>'+
+  '<text x="'+X(p.age).toFixed(1)+'" y="'+(Y(p.v)-8).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="hsl(var(--foreground))">'+p.v.toFixed(1)+'</text>'+
+  '<text x="'+X(p.age).toFixed(1)+'" y="'+(H-PB+14)+'" text-anchor="middle" font-size="9" fill="hsl(var(--muted-foreground))">'+p.age+'</text>';});
+ g+='<text x="'+PL+'" y="'+(H-3)+'" font-size="9" fill="hsl(var(--muted-foreground))">Age (days)</text>'+
+    '<text x="'+(PL-6)+'" y="'+(PT-5)+'" text-anchor="end" font-size="9" fill="hsl(var(--muted-foreground))">MPa</text>';
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;max-height:250px" role="img">'+g+'</svg>';
+}
+function svgHist(a){
+ if(!a.length)return '';
+ var w=2,lo=Math.floor(Math.min.apply(null,a)/w)*w,hi=Math.ceil(Math.max.apply(null,a)/w)*w,bins={},b;
+ for(b=lo;b<=hi;b+=w)bins[b]=0;
+ a.forEach(function(v){var k=Math.floor(v/w)*w;bins[k]=(bins[k]||0)+1});
+ var keys=Object.keys(bins).map(Number).sort(function(x,y){return x-y});
+ var mx=Math.max.apply(null,keys.map(function(k){return bins[k]}))||1;
+ var W=540,H=210,PL=34,PB=28,PT=14,PR=12,bw=(W-PL-PR)/keys.length,g='',i;
+ for(i=0;i<=4;i++){var yy=H-PB-(H-PB-PT)*i/4;
+  g+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+yy+'" y2="'+yy+'" stroke="hsl(var(--border))" stroke-width="1"/>'+
+     '<text x="'+(PL-6)+'" y="'+(yy+3)+'" text-anchor="end" font-size="9" fill="hsl(var(--muted-foreground))">'+Math.round(mx*i/4)+'</text>';}
+ keys.forEach(function(k,idx){var hh=(H-PB-PT)*(bins[k]/mx),x=PL+idx*bw;
+  g+='<rect x="'+(x+2).toFixed(1)+'" y="'+(H-PB-hh).toFixed(1)+'" width="'+(bw-4).toFixed(1)+'" height="'+Math.max(hh,1).toFixed(1)+'" fill="hsl(var(--primary))" opacity=".85" rx="2"/>'+
+     '<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-PB+14)+'" text-anchor="middle" font-size="8.5" fill="hsl(var(--muted-foreground))">'+k+'</text>'+
+     (bins[k]?'<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-PB-hh-4).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="hsl(var(--foreground))">'+bins[k]+'</text>':'');});
+ g+='<text x="'+PL+'" y="'+(H-3)+'" font-size="9" fill="hsl(var(--muted-foreground))">MPa</text>';
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;max-height:250px" role="img">'+g+'</svg>';
+}
+function charts(a){
+ var pts=c39pts(),h='';
+ h+='<div class="glass-card p-4 mb-4"><div class="text-xs font-bold mb-1">منحنى المقاومة مع العمر <span class="font-mono text-muted-foreground">Strength vs age</span></div>'+
+  (pts.length?'<div class="text-[10px] text-muted-foreground mb-2">من نتائج C39 المحفوظة على هذا الجهاز (متوسط كل عمر) — رسم فقط، بدون أي حسابات أو جداول جديدة.</div>'+svgAge(pts)
+   :'<div class="text-[11px] text-muted-foreground">لا توجد نتائج محفوظة من C39 على هذا الجهاز — أدخلها في تبويب C39 أولاً.</div>')+'</div>';
+ h+='<div class="glass-card p-4 mb-4"><div class="text-xs font-bold mb-1">تكرار النتائج <span class="font-mono text-muted-foreground">Histogram</span></div>'+
+  (a.length?'<div class="text-[10px] text-muted-foreground mb-2">توزيع نفس النتائج المكتوبة فوق، كل عمود = 2 MPa.</div>'+svgHist(a)
+   :'<div class="text-[11px] text-muted-foreground">أدخل نتائج أولاً.</div>')+'</div>';
+ return h;
+}
 function render(){
  var fc=parseFloat(document.getElementById('as-fc').value.replace(',','.')),a=parse(),n=a.length,h='';
  if(!(fc>0)){document.getElementById('as-out').innerHTML='<div class="glass-card p-3 text-xs text-destructive">أدخل f\'c صحيح</div>';return;}
@@ -55,6 +122,7 @@ function render(){
   if(fc<=35){var L=op==='lab'?[1.4,1.7,2.1,2.4]:[2.8,3.4,4.1,4.8];ov=['Standard deviation s = '+sd.toFixed(2)+' MPa (Table 4.3, f\'c ≤ 35 MPa)',cls(sd,L)];}
   else{var L2=op==='lab'?[3.5,4.5,5,7]:[7,9,11,14];ov=['Coefficient of variation V = '+cv.toFixed(1)+'% (Table 4.4, f\'c ≥ 35 MPa)',cls(cv,L2)];}
   h+='<div class="glass-card p-4 mb-4"><div class="text-xs font-bold mb-1">تصنيف التحكم الكلي <span class="font-mono text-muted-foreground">Overall control (Tables 4.3 / 4.4)</span></div><div class="text-[11px]">'+ov[0]+'</div><div class="text-lg font-bold font-mono text-primary">'+ov[1]+'</div><div class="text-[10px] text-muted-foreground">عند f\'c = 35 بالظبط استُخدم جدول 4.3. الحدود بين الفئات تُقرأ: أقل من الحد الأعلى للفئة.</div></div>';}
+ h+=charts(a);
  h+='<div class="text-[10px] text-muted-foreground leading-5">لم تُنفَّذ بعد: جدول 4.2 ومقارنة متوسطين. المقاومات مقرّبة للعرض فقط.</div>';
  document.getElementById('as-out').innerHTML=h;
  document.getElementById('as-need').textContent=(n>=30?'≥ 30 ✓':n>=15?'15–29 (معامل '+S.modFactor(n).toFixed(2)+')':'< 15 (بدون بيانات)');

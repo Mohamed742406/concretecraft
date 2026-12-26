@@ -36,6 +36,7 @@ function build(ctx,done){
   var s28=num(P.spec28),s7=num(P.spec7),spec=(age===7&&isFinite(s7))?s7:s28;
   var env0=function(k){var r=env.filter(function(x){return String(x[0]).indexOf(k)===0})[0];return r?String(r[1]||''):''};
   var rep=function(k,d){return esc(P[k]!=null&&P[k]!==''?P[k]:(d||'-'))};
+  var repB=function(k){return esc(P[k]!=null&&P[k]!==''?P[k]:'')};
   var lab=pv(proj,'Laboratory');
   var tested=R.length?R[0].date:'',cast=R.length?(R[0].cast||''):'';
   var body='',sm=0,sp=0,sk=0,n=0;
@@ -61,9 +62,16 @@ function build(ctx,done){
   var rem=['The results in this report relate only to the tested and received samples.','This report shall not be reproduced, in whole or in part, without prior written approval from the lab.','The laboratory is responsible for all report data except information provided by the client, indicated by (*).','Test samples were sampled and provided by the client.'];
   if(ctx.remarks&&String(ctx.remarks).trim())rem.push(esc(String(ctx.remarks).trim()).replace(/\n/g,'<br>'));
   var hdr=function(a,b){return '<td class="l">'+a+'</td><td class="v">'+b+'</td>'};
-  var h='<div class="page"><div class="lab">'+esc(lab)+'</div>'+
+  /* extra project fields the user added in «بيانات المشروع» and ticked «يظهر في التقرير» */
+  function customRows(){
+    var a=[];try{a=JSON.parse(CCk.g('cc-project-custom')||'[]')||[]}catch(e){}
+    return a.filter(function(x){return x&&x.n&&x.p!==false}).map(function(x){
+      return '<tr><td colspan="4" style="text-align:right;padding-right:6px"><b>'+esc(String(x.n))+' :</b> '+esc(String(x.v==null?'':x.v))+'</td></tr>';
+    }).join('');
+  }
+  var h='<div class="page">'+
    '<div class="tt"><div class="a">Test Report</div><div class="a" style="font-size:8.5pt">Compressive Strength of Cylindrical Concrete Specimens &amp; Slump and Fresh Concrete Temperature</div><div class="b">ASTM C39/C39M - ASTM C143 - ASTM C1064</div></div>'+
-   '<table class="box"><tr><td>Document No.</td><td>'+rep('docNo',ctx.docNo)+'</td><td>Issue Date</td><td>'+rep('issue')+'</td><td>Rev.</td><td>'+rep('rev')+'</td><td>Rev. Date</td><td>'+rep('revDate')+'</td></tr></table>'+
+   '<table class="box"><tr><td>Document No.</td><td>'+repB('docNo')+'</td><td>Issue Date</td><td>'+repB('issue')+'</td><td>Rev.</td><td>'+repB('rev')+'</td><td>Rev. Date</td><td>'+repB('revDate')+'</td></tr></table>'+
    '<table class="box" style="margin-top:1.2mm"><tr><td style="width:15%">Report No.</td><td style="width:35%">'+rep('reportNo')+'</td><td style="width:15%">Rev. No.</td><td>'+rep('revNo','00')+'</td></tr></table>'+
    '<table class="gr" style="margin-top:1.2mm">'+
    '<tr>'+hdr('Consultant*',esc(pv(proj,'Consultant')||'-'))+'<td class="l2">Reporting Date</td><td class="v">'+rep('reporting',today())+'</td></tr>'+
@@ -73,7 +81,7 @@ function build(ctx,done){
    '<tr>'+hdr('Sampling Method*',rep('sampling'))+'<td class="l2">Sample Receipt Date</td><td class="v">'+rep('receipt')+'</td></tr>'+
    '<tr>'+hdr('Env. Conditions (T &deg;C)',esc(env0('Temp')?env0('Temp')+' &deg;C':'-').replace('&amp;deg;','&deg;'))+'<td class="l2">Env. Conditions (Humidity %)</td><td class="v">'+esc(env0('Humidity')?env0('Humidity')+' %':'-')+'</td></tr>'+
    '<tr>'+hdr('Source*',rep('source'))+'<td class="l2">Permit No.*</td><td class="v">'+rep('permit')+'</td></tr>'+
-   '<tr>'+hdr('Testing Venue',rep('venue','In-Lab'))+'<td class="l2">Material Description</td><td class="v">'+rep('material','Concrete Cylinder Specimens')+'</td></tr></table>'+
+   '<tr>'+hdr('Testing Venue',rep('venue','In-Lab'))+'<td class="l2">Material Description</td><td class="v">'+rep('material','Concrete Cylinder Specimens')+'</td></tr>'+customRows()+'</table>'+
    '<div class="sec" style="margin-top:0">CEMENT PROPERTIES &amp; STRENGTH REQUIREMENTS</div>'+
    '<table class="pl"><tr><td class="l" style="width:20%">CEMENT CONTENT*</td><td class="v" style="width:25%">'+rep('cement')+'</td><td class="u">( kg/m<sup>3</sup> )</td><td class="l" style="width:25%;text-align:center">SPEC.28 DAYS STRENGTH*</td><td class="v">'+(isFinite(s28)?s28.toFixed(1):'-')+'</td><td class="u">( MPa )</td></tr>'+
    '<tr><td class="l">TYPE OF CEMENT*</td><td class="v" colspan="2">'+rep('ctype')+'</td><td class="l" style="text-align:center">SPEC.07 DAYS STRENGTH</td><td class="v">'+(isFinite(s7)?s7.toFixed(1):'-')+'</td><td class="u">( MPa )</td></tr></table>'+
@@ -82,10 +90,9 @@ function build(ctx,done){
    '<tr><td class="l">Temp.</td><td class="v">'+rep('temp')+'</td><td class="u">C&deg;</td><td class="l" style="text-align:center">Slump</td><td class="v">'+rep('slump')+'</td><td class="u">mm</td></tr></table>'+
    '<div class="age">AGE : &nbsp; '+(isFinite(age)?age:'-')+' &nbsp; DAYS</div>'+
    '<table class="dt"><thead><tr><th rowspan="2" style="width:7%">SAMPLE No.</th><th rowspan="2" style="width:14%">TYPE OF STRUCTURE<br>/LOCATION</th><th rowspan="2">HEIGHT<br>(mm)</th><th rowspan="2">DIAMETER<br>(mm)</th><th rowspan="2">L/D</th><th rowspan="2">Correction<br>Factor</th><th rowspan="2">Cross Section<br>Area (mm<sup>2</sup>)</th><th rowspan="2">WEIGHT<br>(gm)</th><th rowspan="2">DENSITY<br>(kg/m<sup>3</sup>)</th><th rowspan="2">LOAD<br>(kN)</th><th colspan="2">STRENGTH</th><th rowspan="2">Typical<br>Fracture<br>Pattern</th><th rowspan="2">Percent<br>%</th></tr><tr><th>(kg/cm<sup>2</sup>)</th><th>( MPa )</th></tr></thead><tbody>'+body+avg+'</tbody></table>'+
-   '<div class="fn">Strength is the measured load divided by the cross-section area, multiplied by the L/D correction factor (ASTM C39/C39M). Percent = strength / specified strength ('+(age===7&&isFinite(s7)?'7-day':'28-day')+'). Density is shown to the nearest 10 kg/m<sup>3</sup>.</div>'+
-   '<div class="rm"><h4>REMARKS :</h4>'+rem.map(function(x){return '<p>'+x+'</p>'}).join('')+'</div>'+
-   '<div class="sgs">'+sg+'</div><div class="end">----------------------------------------------- &nbsp;<b>End of Report</b>&nbsp; -----------------------------------------------</div>'+
-   '<div class="pg">Page 1 of 1</div><div class="ft"><div class="qr"><span>QR</span></div></div></div>';
+      '<div class="rm"><h4>REMARKS :</h4>'+rem.map(function(x){return '<p>'+x+'</p>'}).join('')+'</div>'+
+   '<div class="sgs">'+sg+'</div><div class="ft"><div class="qr"><span>QR</span></div></div><div class="end">----------------------------------------------- &nbsp;<b>End of Report</b>&nbsp; -----------------------------------------------</div>'+
+   '<div class="pg">Page 1 of 1</div></div>';
   done('<!doctype html><html lang="en" dir="ltr"><head><meta charset="utf-8"><title>Report</title><style>'+css+'</style></head><body>'+h+'</body></html>');
  }catch(e){done(null,e)}}
 function panel(el,onchange){

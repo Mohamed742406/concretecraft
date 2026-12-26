@@ -68,7 +68,7 @@ function render(){saveStore();
   [].forEach.call(par.querySelectorAll('[data-dyn-wrap]'),function(n){n.remove()});
   if(!rows.length)return;
   var w=document.createElement('div');w.setAttribute('data-dyn-wrap','1');w.style.cssText='display:flex;flex-direction:column;gap:1rem';
-  w.innerHTML=logHtml()+cards()+'<div class="glass-card-elevated p-4"><h4 class="text-xs font-bold text-foreground mb-3 flex items-center gap-2"> منحنى تطور المقاومة مع العمر<span class="text-[9px] font-mono text-muted-foreground font-normal">Strength vs Age</span></h4><div data-chartbox>'+chart()+'</div></div>'+
+  w.innerHTML=logHtml()+cards()+
   '<div class="text-[10px] text-muted-foreground mb-1">المكعب القياسي 150 مم (EN 12390-1). المساحة = الضلع²، والحجم = الضلع³، وfc = الحمل ÷ المساحة — كلها بتتحدث مع المقاس اللي تختاره.</div>'+'<div class="overflow-x-auto rounded-lg border border-border"><table class="w-full text-xs border-collapse" style="min-width:1150px"><thead><tr class="bg-muted/50 border-b-2 border-border">'+['التاريخ','رقم الصبة / العينة','العمر (يوم)','مقاس المكعب (mm)','الحمل (kN)','المساحة mm²','الحجم cm³','fc (MPa)','fc (kg/cm²)','نمط الكسر (EN 7.3)','ملاحظات / حالة العينة','الكتلة (kg)','الكثافة (kg/m³)','تاريخ الصب',''].map(function(h){return '<th class="py-2.5 px-2 text-center font-bold text-foreground">'+h+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(rowHtml).join('')+'</tbody></table></div>';
   par.insertBefore(w,btn);
   [].forEach.call(w.querySelectorAll('tbody tr[data-i]'),function(tr){
@@ -92,7 +92,7 @@ function sync(){saveStore();/* mirror the typed values into the other copy of th
 }
 function upd(){
  [].forEach.call(sec.querySelectorAll('table'),function(t){[].forEach.call(t.querySelectorAll('tbody tr[data-i]'),function(tr,i){var r=rows[i];if(!r)return;var s=sv(r);tr.querySelector('[data-c=area]').textContent=Math.round(area(r)).toLocaleString('en-US');var vc=tr.querySelector('[data-c=vol]');if(vc)vc.textContent=volTxt(r);var kc=tr.querySelector('[data-c=kg]');if(kc)kc.textContent=kgTxt(r);tr.querySelector('[data-c=den]').textContent=denTxt(r);var c=tr.querySelector('[data-c=str]');c.textContent=isFinite(s)?s.toFixed(1):'—';c.className='py-2 px-2 text-center font-mono font-bold text-base border-l border-border '+(isFinite(s)?cls(s,r):'text-muted-foreground');});});
- [].forEach.call(sec.querySelectorAll('[data-dyn-wrap]'),function(w){var c=w.querySelector('[data-dyn=cards]');var nc=document.createElement('div');nc.innerHTML=cards();if(c&&nc.firstChild)c.replaceWith(nc.firstChild);var lg=w.querySelector('[data-dyn=log]');if(lg){var nl=document.createElement('div');nl.innerHTML=logHtml();if(nl.firstChild)lg.replaceWith(nl.firstChild);}var cb=w.querySelector('[data-chartbox]');if(cb)cb.innerHTML=chart();});
+ [].forEach.call(sec.querySelectorAll('[data-dyn-wrap]'),function(w){var c=w.querySelector('[data-dyn=cards]');var nc=document.createElement('div');nc.innerHTML=cards();if(c&&nc.firstChild)c.replaceWith(nc.firstChild);var lg=w.querySelector('[data-dyn=log]');if(lg){var nl=document.createElement('div');nl.innerHTML=logHtml();if(nl.firstChild)lg.replaceWith(nl.firstChild);}});
  badge();
 }
 function badge(){}

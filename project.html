@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark" style="color-scheme: dark;">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConcreteCraft — بيانات المشروع المشتركة</title>
+<script src="assets/cckeys.js"></script>
+<script>(function(){var R=document.documentElement,P='navy';try{P=localStorage.getItem('cc-palette')||'navy'}catch(e){}
+if(['navy','light','gold','sage'].indexOf(P)<0)P='navy';R.setAttribute('data-ccp',P);R.setAttribute('data-ccl','A');
+['skin-tokens.css','skin-palettes.css'].forEach(function(f){var l=document.createElement('link');l.rel='stylesheet';l.href='assets/'+f;document.head.appendChild(l)})})();</script>
+<link rel="stylesheet" href="assets/app.css">
+<link rel="stylesheet" href="assets/entry-v2.css">
+<link rel="stylesheet" href="assets/print-fix.css">
+<style>
+html,body{overflow-x:hidden;max-width:100%}body{display:block}main{display:block;width:100%}.pj-wrap{width:100%;max-width:1000px;box-sizing:border-box}header{width:100%}header>div{max-width:1000px!important;margin:0 auto}
+.pj-wrap{margin:0 auto;padding:12px 14px 40px}
+.pj-card{background:hsl(var(--card));border:1px solid hsl(var(--border));border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.pj-h{font-size:15px;font-weight:800;margin:0 0 2px}
+.pj-sub{font-size:11.5px;color:hsl(var(--muted-foreground));margin:0 0 10px}
+.pj-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+@media(max-width:820px){.pj-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.pj-grid{grid-template-columns:1fr}}
+.pj-f label{display:block;font-size:11.5px;font-weight:700;color:hsl(var(--muted-foreground));margin-bottom:3px}
+.pj-f input{width:100%;height:42px;border-radius:9px;border:1px solid hsl(var(--fb));background:hsl(var(--fld));color:hsl(var(--foreground));padding:0 10px;font:700 15px Cairo,system-ui;box-sizing:border-box}
+.pj-f input:focus{outline:0;border-color:hsl(var(--primary));box-shadow:0 0 0 3px hsl(var(--primary)/.25)}
+.pj-tests{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px}
+@media(max-width:820px){.pj-tests{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.pj-tests{grid-template-columns:1fr}}
+.pj-t{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid hsl(var(--border));border-radius:10px;background:hsl(var(--secondary));cursor:pointer;font-size:13px;font-weight:700}
+.pj-t input{width:18px;height:18px;accent-color:hsl(var(--primary))}
+.pj-t b{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:hsl(var(--muted-foreground));font-weight:800;min-width:52px}
+.pj-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:4px}
+.pj-btn{background:hsl(var(--primary));color:hsl(var(--primary-foreground));border:0;border-radius:9px;padding:10px 16px;font:800 13px Cairo,system-ui;cursor:pointer}
+.pj-btn.gh{background:transparent;color:hsl(var(--foreground));border:1px solid hsl(var(--border))}
+.pj-note{font-size:11.5px;color:hsl(var(--muted-foreground))}
+.pj-ok{color:hsl(var(--primary));font-weight:800}
+
+</style>
+</head>
+<body class="min-h-screen">
+<header class="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-md"><div class="max-w-5xl mx-auto px-4 flex items-center justify-between h-14">
+  <div class="flex items-center gap-2"><a class="flex items-center gap-2" href="index.html" style="text-decoration:none;color:inherit"><span class="font-black text-sm">ConcreteCraft</span></a><span class="text-[10px] font-mono text-muted-foreground">Project data</span></div>
+  <nav class="flex items-center gap-1"><a href="index.html" style="padding:6px 12px;border:1px solid hsl(var(--border));border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;color:inherit">← الاختبارات</a><a href="stats.html" style="padding:6px 12px;border:1px solid hsl(var(--border));border-radius:8px;font-size:12px;font-weight:700;text-decoration:none;color:inherit">الإحصاء</a></nav>
+</div></header>
+<main>
+<div class="pj-wrap">
+  <div class="pj-card">
+    <h1 class="pj-h">بيانات المشروع المشتركة <span class="font-mono" style="font-size:11px;color:hsl(var(--muted-foreground))">Shared project data</span></h1>
+    <p class="pj-sub">تتدخل مرة واحدة هنا. أي اختبار تعلّمه تحت، خاناته المشتركة تتعبّى تلقائيًا من هنا بدل ما تكتبها في كل تبويب. الاختبار غير المعلَّم يفضل زي ما هو. التقارير المطبوعة ما بتتأثرش.</p>
+    <div class="pj-grid" id="pj-form">
+      <div class="pj-f"><label for="pj-project">اسم المشروع / Project</label><input id="pj-project" data-k="project" autocomplete="off"></div>
+      <div class="pj-f"><label for="pj-client">المالك / Client</label><input id="pj-client" data-k="client" autocomplete="off"></div>
+      <div class="pj-f"><label for="pj-consultant">الاستشاري / Consultant</label><input id="pj-consultant" data-k="consultant" autocomplete="off"></div>
+      <div class="pj-f"><label for="pj-contractor">المقاول / Contractor</label><input id="pj-contractor" data-k="contractor" autocomplete="off"></div>
+      <div class="pj-f"><label for="pj-location">الموقع / Location</label><input id="pj-location" data-k="location" autocomplete="off"></div>
+      <div class="pj-f"><label for="pj-source">المصدر / Source</label><input id="pj-source" data-k="source" autocomplete="off"></div>
+      <div class="pj-f"><label for="pj-sample">كود العينة / Sample No.</label><input id="pj-sample" data-k="sample" autocomplete="off" dir="ltr"></div>
+      <div class="pj-f"><label for="pj-recv">تاريخ الاستلام / Receipt date</label><input id="pj-recv" data-k="recv" type="date" dir="ltr"></div>
+      <div class="pj-f"><label for="pj-test">تاريخ الاختبار / Test date</label><input id="pj-test" data-k="test" type="date" dir="ltr"></div>
+      <div class="pj-f"><label for="pj-tech">اسم الفني / Technician</label><input id="pj-tech" data-k="tech" autocomplete="off"></div>
+      <div class="pj-f"><label for="pj-temp">درجة الحرارة / Temp °C</label><input id="pj-temp" data-k="temp" inputmode="decimal" dir="ltr"></div>
+      <div class="pj-f"><label for="pj-hum">الرطوبة / Humidity %</label><input id="pj-hum" data-k="hum" inputmode="decimal" dir="ltr"></div>
+      <div class="pj-f"><label for="pj-method">طريقة أخذ العينة / Sampling method</label><input id="pj-method" data-k="method" autocomplete="off"></div>
+    </div>
+  </div>
+  <div class="pj-card">
+    <h2 class="pj-h">حقول إضافية <span class="font-mono" style="font-size:11px;color:hsl(var(--muted-foreground))">Custom fields</span></h2>
+    <p class="pj-sub">أي حقل تاني محتاجه يظهر مع بيانات المشروع — في التبويب ده وفي صفحات الاختبارات المعلَّمة وفي التقرير المطبوع.</p>
+    <div id="pj-custom"></div>
+    <div class="pj-bar" style="margin-top:8px">
+      <div class="pj-f" style="flex:1 1 220px"><label for="pj-cn">اسم الحقل</label><input id="pj-cn" placeholder="مثال: رقم أمر الشراء"></div>
+      <div class="pj-f" style="flex:1 1 220px"><label for="pj-cv">القيمة</label><input id="pj-cv" placeholder="مثال: PO-1042"></div>
+      <button type="button" class="pj-btn" id="pj-add" style="align-self:flex-end">إضافة حقل</button>
+      <span class="pj-note" id="pj-cmsg"></span>
+    </div>
+  </div>
+  <div class="pj-card">
+    <h2 class="pj-h">الاختبارات اللي تظهر فيها البيانات دي</h2>
+    <p class="pj-sub">علّم الاختبارات اللي عايزها تسحب البيانات المشتركة. الباقي يفضل زي ما هو.</p>
+    <div class="pj-tests" id="pj-tests"></div>
+    <div class="pj-bar">
+      <button type="button" class="pj-btn" id="pj-save">حفظ</button>
+      <button type="button" class="pj-btn gh" id="pj-all">تحديد الكل</button>
+      <button type="button" class="pj-btn gh" id="pj-none">إلغاء الكل</button>
+      <span class="pj-note" id="pj-msg">بيتحفظ تلقائيًا أثناء الكتابة.</span>
+    </div>
+  </div>
+</div>
+</main>
+<script src="assets/projectdata.js"></script>
+</body>
+</html>

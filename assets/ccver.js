@@ -40,6 +40,13 @@ function wrap(html){
   var out=html.split(BOX).join(box);if(stm)out=out.split('class="sig"').join('class="sig" style="position:relative"');out=lhiApply(out);var LH=lhHtml();if(LH){out=out.split('<div class="page">').join('<div class="page">'+LH);var FIT='<script>(function(){function f(){[].forEach.call(document.querySelectorAll(".page"),function(p){var l=p.querySelector(".cc-lh");if(!l||p.__fit)return;p.__fit=1;l.style.flex="none";var H=p.clientHeight,h=l.offsetHeight+4,z=(H-h)/H;[].forEach.call(p.children,function(c){if(c!==l&&!c.classList.contains("cc-stamp"))c.style.zoom=z})})}if(document.readyState==="complete")f();else window.addEventListener("load",f)})()<\/script>';out=out.indexOf('</body>')>=0?out.replace('</body>',FIT+'</body>'):out+FIT}return{html:out,rec:r,fp:fp}
  }catch(e){return{html:html,rec:null}}}
 
+/* C39 lab-form report: QR only — no letterhead, no logo, no lab name, no stamp box */
+function wrapQrOnly(html){
+ try{html=String(html);if(!opts().qr||html.indexOf(BOX)<0)return{html:html,rec:null};
+  var fp=sha256(html),r=recFor(fp),img=qrSvg(verifyUrl(r.tok),17);
+  var box='<div class="qr" style="flex-direction:column;gap:.6mm">'+img+'<span style="width:auto;height:auto;border:0;font-size:5pt;color:#333;white-space:nowrap">'+r.id+' | FP '+fp.slice(0,8).toUpperCase()+'</span></div>';
+  return{html:html.split(BOX).join(box),rec:r,fp:fp}
+ }catch(e){return{html:html,rec:null}}}
 /* English BS/BRE report: not built from the shared template, so it gets its own QR block and a standalone document to publish */
 var BSCSS='body{margin:0;background:#fff}#bs-rep{display:block;background:#fff;color:#000;direction:ltr;font:12px Arial,sans-serif;padding:16mm;max-width:210mm;margin:0 auto;box-sizing:border-box}.bsr-t{width:100%;border-collapse:collapse;margin:6px 0}.bsr-t th,.bsr-t td{border:1px solid #444;padding:3px 6px;text-align:left;color:#000}.bsr-t th{background:#eee}#bs-rep h1{font-size:18px}#bs-rep h2{font-size:14px;margin-top:12px}#bs-rep h3{font-size:12px}.bsr-s{font-size:10px;color:#333;margin:4px 0}.bsr-w{color:#a00;margin:4px 0}';
 function wrapBS(inner){
@@ -219,5 +226,5 @@ function lhiPatch(){
 lhiPatch();
 try{if(!window.CCReport){document.addEventListener('DOMContentLoaded',lhiPatch);window.addEventListener('load',lhiPatch)}}catch(e){}
 
-window.CCVer={getToken:getToken,signInGoogle:signInGoogle,exportQr:exportQr,wrap:wrap,wrapBS:wrapBS,publish:publish,statusText:statusText,panel:panel,sha256:sha256,cfg:cfg,signedIn:signedIn,lastRec:lastRec,signInEmail:signInEmail,verifyUrl:verifyUrl,qrData:qrData,opts:opts};
+window.CCVer={getToken:getToken,signInGoogle:signInGoogle,exportQr:exportQr,wrap:wrap,wrapQrOnly:wrapQrOnly,wrapBS:wrapBS,publish:publish,statusText:statusText,panel:panel,sha256:sha256,cfg:cfg,signedIn:signedIn,lastRec:lastRec,signInEmail:signInEmail,verifyUrl:verifyUrl,qrData:qrData,opts:opts};
 })();

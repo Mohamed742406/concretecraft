@@ -99,7 +99,7 @@
       });
     });
   }
-  ['اسم المشروع','المقاول','الاستشاري','تاريخ الاختبار','رقم العينة','اسم المعمل'].forEach(function(ph){var i=$('input[placeholder="'+ph+'"]');if(i)i.addEventListener('input',syncHeader);});
+  ['اسم المشروع','المقاول','الاستشاري','تاريخ الاختبار','رقم العينة'].forEach(function(ph){var i=$('input[placeholder="'+ph+'"]');if(i)i.addEventListener('input',syncHeader);});
   /* custom fields -> page print header (.iso-header) */
   function syncCustHeader(){
     var cf=(window.CC_customFields?window.CC_customFields():[]);

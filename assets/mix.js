@@ -241,7 +241,7 @@ function init(){
  lockBtn.onclick=function(){LOCKED=!LOCKED;lockRender();render()};
  [].forEach.call(tabs,function(t,i){t.onclick=function(){TAB=TABIDS[i];render()}});
  var pis=[].filter.call(panel.querySelectorAll('input'),function(i){return !P3.contains(i)});
- pis.forEach(function(i,n){i.setAttribute('data-pi',['projectName','contractor','consultant','sampleNumber','testDate','labName'][n])});
+ pis.forEach(function(i,n){i.setAttribute('data-pi',['projectName','contractor','consultant','sampleNumber','testDate'][n])});
  P3.addEventListener('click',function(e){
   var dm=e.target.closest('[data-demo]');if(dm){var D1={targetStrength:30,slump:'75-100',maxAggSize:19,exposureCondition:'none',airEntrained:false,aggShape:'crushed',aggGrading:'normal',coarseSpecificGravity:2.65,coarseAbsorption:1,coarseMoistureContent:.5,coarseUnitWeight:1600,fineSpecificGravity:2.63,fineAbsorption:1.2,fineMoistureContent:3,finenessModulus:2.7,cementSpecificGravity:3.15},Z0={targetStrength:0,coarseSpecificGravity:0,coarseAbsorption:0,coarseMoistureContent:0,coarseUnitWeight:0,fineSpecificGravity:0,fineAbsorption:0,fineMoistureContent:0,finenessModulus:0,cementSpecificGravity:0};Object.assign(S,dm.getAttribute('data-demo')==='1'?D1:Z0);render();return}
   var pk=e.target.closest('[data-pullk]');if(pk){var k1=pk.getAttribute('data-pullk'),v1=ccPullVal(k1);if(v1!=null){S[k1]=v1;render()}return}
